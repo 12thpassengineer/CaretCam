@@ -6,7 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { lock } from "proper-lockfile";
 import { getProjectStorageKey } from "./atomicSave";
 
-// Match only Recordly-managed WebPs, not just the current renderer's version.
+// Match only CaretCam-managed WebPs, not just the current renderer's version.
 const managedWebp = /^([a-f0-9]{64})\.[a-zA-Z0-9_-]+\.webp$/;
 const suffix = ".owner";
 
@@ -14,7 +14,7 @@ export function projectPreviewRevision(stats: Stats) {
 	return JSON.stringify([stats.mtimeMs, stats.ctimeMs, stats.size, stats.ino, stats.dev]);
 }
 
-/** A process-local queue cannot cover other Recordly instances or the startup sweep.
+/** A process-local queue cannot cover other CaretCam instances or the startup sweep.
  * Lock the stable cache name (the file itself is atomically replaced).
  */
 export async function withThumbnailLocks<T>(

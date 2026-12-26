@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import { type IpcMainInvokeEvent, ipcMain } from "electron";
 import { isTrustedRenderer } from "../../../trustedRenderer";
 import {
+	isPointerSample,
 	normalizeCursorTelemetrySamples,
 	pauseCursorCaptureAtBoundary,
 	resumeCursorCapture,
@@ -89,13 +90,16 @@ export function registerCursorHandlers() {
 			const content = await fs.readFile(telemetryPath, "utf-8");
 			const parsed = parseJsonWithByteOrderMark<unknown>(content);
 			const samples = normalizeCursorTelemetrySamples(parsed);
-			if (samples.some((sample) => sample.interactionType === "manual-zoom")) {
+			if (!samples.every(isPointerSample)) {
+				const markers = (type: CursorTelemetryPoint["interactionType"]) =>
+					samples
+						.filter((sample) => sample.interactionType === type)
+						.map(({ timeMs, cx, cy }) => ({ timeMs, cx, cy }));
 				return {
 					success: true,
-					samples: samples.filter((sample) => sample.interactionType !== "manual-zoom"),
-					recordingZoomMarkers: samples
-						.filter((sample) => sample.interactionType === "manual-zoom")
-						.map(({ timeMs, cx, cy }) => ({ timeMs, cx, cy })),
+					samples: samples.filter(isPointerSample),
+					recordingZoomMarkers: markers("manual-zoom"),
+					typingMarkers: markers("typing"),
 				};
 			}
 

@@ -100,7 +100,7 @@ export function verifyFfmpegDistribution(
 			)
 		) {
 			throw new Error(
-				"macOS FFmpeg was not built from Recordly's pinned redistributable sources.",
+				"macOS FFmpeg was not built from CaretCam's pinned redistributable sources.",
 			);
 		}
 		if (
@@ -332,7 +332,7 @@ export async function ensureRedistributableFfmpeg({
 		).toString("utf8");
 		await writeFile(
 			`${binaryPath}.README`,
-			`Recordly bundles this separate FFmpeg executable under GPL-3.0-or-later.\nArtifact: ${url}\nSHA-256: ${expected}\nBuild/source information supplied by the artifact provider follows.\n\n${upstreamReadme}`,
+			`CaretCam bundles this separate FFmpeg executable under GPL-3.0-or-later.\nArtifact: ${url}\nSHA-256: ${expected}\nBuild/source information supplied by the artifact provider follows.\n\n${upstreamReadme}`,
 		);
 		provenance = {
 			buildId: "ffmpeg-static-b6.1.1",

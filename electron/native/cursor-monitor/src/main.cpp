@@ -1,5 +1,7 @@
+#define NOMINMAX
 #include <windows.h>
 #include <dwmapi.h>
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <iostream>
@@ -9,8 +11,50 @@
 #include <atomic>
 #include <unordered_map>
 #include <unordered_set>
+#include <condition_variable>
+#include <mutex>
+
+#include "caret_locator.h"
 
 static std::atomic<bool> g_running{true};
+
+// Both threads report on stdout, so lines are written whole.
+static std::mutex g_outputMutex;
+static void writeLine(const std::string& line) {
+    std::lock_guard<std::mutex> lock(g_outputMutex);
+    std::cout << line << std::endl;
+}
+
+static std::mutex g_caretMutex;
+static std::condition_variable g_caretRequested;
+static std::string g_caretRequest;
+
+// Answers "caret <id>" with "CARET:<id>:<left>,<top>,<width>,<height>:<method>" or
+// "CARET:<id>:none". Asking another app can be slow, so only the latest request counts.
+static void caretWorker() {
+    SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    if (FAILED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) return;
+    CaretLocator locator;
+    while (true) {
+        std::string id;
+        {
+            std::unique_lock<std::mutex> lock(g_caretMutex);
+            g_caretRequested.wait(lock, [] { return !g_caretRequest.empty(); });
+            id.swap(g_caretRequest);
+        }
+        RECT rect{};
+        const char* method = locator.locate(rect);
+        std::string line = "CARET:" + id + ":";
+        if (method) {
+            line += std::to_string(rect.left) + "," + std::to_string(rect.top) + "," +
+                std::to_string(std::max<LONG>(0, rect.right - rect.left)) + "," +
+                std::to_string(std::max<LONG>(0, rect.bottom - rect.top)) + ":" + method;
+        } else {
+            line += "none";
+        }
+        writeLine(line);
+    }
+}
 
 static void stdinListener() {
     std::string line;
@@ -18,6 +62,16 @@ static void stdinListener() {
         if (line == "stop") {
             g_running.store(false);
             return;
+        }
+        if (line.rfind("caret ", 0) == 0) {
+            const std::string id = line.substr(6);
+            if (id.empty() || id.size() > 18 ||
+                id.find_first_not_of("0123456789") != std::string::npos) continue;
+            {
+                std::lock_guard<std::mutex> lock(g_caretMutex);
+                g_caretRequest = id;
+            }
+            g_caretRequested.notify_one();
         }
     }
     g_running.store(false);
@@ -143,6 +197,7 @@ int main(int argc, char* argv[]) {
 
     std::thread listener(stdinListener);
     listener.detach();
+    std::thread(caretWorker).detach();
 
     std::string lastType;
 
@@ -156,12 +211,16 @@ int main(int argc, char* argv[]) {
 
             if (type != lastType) {
                 lastType = type;
-                std::cout << "STATE:" << type << std::endl;
+                writeLine("STATE:" + type);
             }
         }
 
         Sleep(50);
     }
 
+    // The detached workers may be inside another app's accessibility code.
+    // Skip global teardown instead of racing with them.
+    std::cout.flush();
+    TerminateProcess(GetCurrentProcess(), 0);
     return 0;
 }

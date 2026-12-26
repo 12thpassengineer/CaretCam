@@ -19,6 +19,7 @@ import { SlidingHighlightGroup } from "@/components/ui/sliding-highlight";
 import type { SettingsSection } from "@/components/video-editor/SettingsSections";
 import { useI18n } from "@/contexts/I18nContext";
 import { signOutRecordly } from "@/lib/auth/recordlyAuth";
+import { hostedServicesEnabled } from "@/shared/hostedServices";
 
 export function RecordlyAccountMenu({
 	onSignIn,
@@ -55,6 +56,7 @@ export function RecordlyAccountMenu({
 			setAccountOpen(false);
 		}
 	}, [user]);
+	if (!user && !hostedServicesEnabled) return null;
 	if (!user)
 		return (
 			<Button

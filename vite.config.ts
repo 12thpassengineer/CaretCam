@@ -183,7 +183,7 @@ export default defineConfig(({ command, mode }) => {
 										})
 										.catch((error) =>
 											console.error(
-												"[Recordly dev] Electron restart failed:",
+												"[CaretCam dev] Electron restart failed:",
 												error,
 											),
 										);
@@ -246,7 +246,7 @@ export default defineConfig(({ command, mode }) => {
 										.then(reload)
 										.catch((error) =>
 											console.error(
-												"[Recordly dev] Electron preload reload failed:",
+												"[CaretCam dev] Electron preload reload failed:",
 												error,
 											),
 										);

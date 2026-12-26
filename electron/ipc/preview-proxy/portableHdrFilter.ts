@@ -30,7 +30,7 @@ export function portableHdrCpuArgs(platform = process.platform, arch = process.a
 	return platform === "darwin" && arch === "x64" ? ["-cpuflags", "0"] : [];
 }
 
-// Recordly ships FFmpeg 8.1 without libzimg. Its built-in scaler defaults to
+// CaretCam ships FFmpeg 8.1 without libzimg. Its built-in scaler defaults to
 // colorimetric clipping; perceptual intent compresses HDR highlights into SDR.
 export function createPortableHdrFilter(video: ColorInfo, profile?: PreviewProxyProfile): string {
 	if (!isHdrSource(video)) throw new Error("Missing HDR transfer");

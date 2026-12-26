@@ -1,7 +1,7 @@
 {
 	"app": {
-		"name": "Recordly",
-		"editorTitle": "Editor Recordly",
+		"name": "CaretCam",
+		"editorTitle": "Editor CaretCam",
 		"subtitle": "Registrazione e modifica dello schermo",
 		"language": "Lingua",
 		"manageRecordings": "Apri cartella registrazioni"
@@ -38,8 +38,8 @@
 		"send": "Invia commenti",
 		"allowReply": "Rispondi al mio feedback (condivide l’indirizzo email)",
 		"sentTitle": "Richiesta di assistenza inviata",
-		"sentDescription": "La tua richiesta è stata registrata per Recordly.",
-		"replyConfirmation": "Il supporto di Recordly può rispondere all’indirizzo email del tuo account.",
+		"sentDescription": "La tua richiesta è stata registrata per CaretCam.",
+		"replyConfirmation": "Il supporto di CaretCam può rispondere all’indirizzo email del tuo account.",
 		"replyUnavailable": "Non è stato possibile condividere il tuo indirizzo email.",
 		"signInRequired": "Accedi per inviare commenti.",
 		"openHome": "Apri Home per accedere.",
@@ -86,10 +86,10 @@
 		"preparing": "Preparazione dell’aggiornamento…",
 		"actionFailed": "Impossibile aggiornare. Riprova.",
 		"notification": "Aggiornamento dell’app",
-		"backgroundProgress": "Download di Recordly {{version}} in background · {{progress}}",
-		"ready": "Recordly {{version}} è pronto per l’installazione.",
+		"backgroundProgress": "Download di CaretCam {{version}} in background · {{progress}}",
+		"ready": "CaretCam {{version}} è pronto per l’installazione.",
 		"failed": "Impossibile completare l’aggiornamento. Puoi riprovare.",
-		"available": "Recordly {{version}} è disponibile.",
+		"available": "CaretCam {{version}} è disponibile.",
 		"saveFirst": "Salva il tuo lavoro, poi riavvia quando vuoi.",
 		"later": "Più tardi",
 		"downloadingButton": "Download · {{progress}}"

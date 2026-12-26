@@ -34,7 +34,13 @@ import {
 import type { CursorInteractionType, CursorTelemetryPoint, CursorVisualType } from "../types";
 import { getScreen, getTelemetryPathForVideo } from "../utils";
 
+// Manual zoom presses and typing positions. They are not pointer movement, so they
+// stay out of the samples that draw the mouse cursor.
 let activeRecordingZoomMarkers: CursorTelemetryPoint[] = [];
+
+export function isPointerSample(sample: Pick<CursorTelemetryPoint, "interactionType">) {
+	return sample.interactionType !== "manual-zoom" && sample.interactionType !== "typing";
+}
 
 export function clamp(value: number, min: number, max: number) {
 	return Math.min(max, Math.max(min, value));
@@ -51,7 +57,7 @@ export function normalizeCursorTelemetrySamples(rawSamples: unknown): CursorTele
 	return samples
 		.filter(
 			(sample: Partial<CursorTelemetryPoint> | null) =>
-				sample?.interactionType === "manual-zoom" ||
+				(sample && !isPointerSample(sample)) ||
 				typeof sample?.cursorVisible === "boolean" ||
 				pointerCount++ < MAX_CURSOR_SAMPLES,
 		)
@@ -78,7 +84,8 @@ export function normalizeCursorTelemetrySamples(rawSamples: unknown): CursorTele
 					point.interactionType === "middle-click" ||
 					point.interactionType === "move" ||
 					point.interactionType === "mouseup" ||
-					point.interactionType === "manual-zoom"
+					point.interactionType === "manual-zoom" ||
+					point.interactionType === "typing"
 						? point.interactionType
 						: undefined,
 				...(point.mouseButton === 1 || point.mouseButton === 2 || point.mouseButton === 3
@@ -276,8 +283,13 @@ function usingHyprlandPointer() {
 
 export function getNormalizedCursorPoint() {
 	if (usingHyprlandPointer() && !isWaylandPressInCapture()) return null;
+	const point = getUnclampedCapturePoint(getCursorScreenPoint());
+	return point && { cx: clamp(point.cx, 0, 1), cy: clamp(point.cy, 0, 1) };
+}
+
+/** Position within the captured picture. Points outside it fall below 0 or above 1. */
+function getUnclampedCapturePoint(screenCursor: { x: number; y: number }) {
 	const screen = getScreen();
-	const screenCursor = getCursorScreenPoint();
 	const isWindowSource = selectedSource?.id?.startsWith("window:") === true;
 	if (isWindowSource && process.platform === "win32" && windowsNativeCaptureActive) {
 		const captureSize = windowsWindowCaptureSize;
@@ -288,8 +300,8 @@ export function getNormalizedCursorPoint() {
 		if (physicalOrigin && hasCaptureSize) {
 			const pixel = screen.dipToScreenPoint(screenCursor);
 			return {
-				cx: clamp((pixel.x - physicalOrigin.x) / captureSize.width, 0, 1),
-				cy: clamp((pixel.y - physicalOrigin.y) / captureSize.height, 0, 1),
+				cx: (pixel.x - physicalOrigin.x) / captureSize.width,
+				cy: (pixel.y - physicalOrigin.y) / captureSize.height,
 			};
 		}
 		if (!selectedWindowBounds) return null;
@@ -316,8 +328,8 @@ export function getNormalizedCursorPoint() {
 		const height = Math.max(1, windowBounds.height / sf);
 
 		return {
-			cx: clamp((cursor.x - windowBounds.x / sf) / width, 0, 1),
-			cy: clamp((cursor.y - windowBounds.y / sf) / height, 0, 1),
+			cx: (cursor.x - windowBounds.x / sf) / width,
+			cy: (cursor.y - windowBounds.y / sf) / height,
 		};
 	}
 
@@ -336,9 +348,7 @@ export function getNormalizedCursorPoint() {
 	const width = Math.max(1, bounds.width);
 	const height = Math.max(1, bounds.height);
 
-	const cx = clamp((screenCursor.x - bounds.x) / width, 0, 1);
-	const cy = clamp((screenCursor.y - bounds.y) / height, 0, 1);
-	return { cx, cy };
+	return { cx: (screenCursor.x - bounds.x) / width, cy: (screenCursor.y - bounds.y) / height };
 }
 
 export function getHookCursorScreenPoint(
@@ -413,6 +423,14 @@ export function captureRecordingZoomMarker(nowMs = Date.now()) {
 	return true;
 }
 
+/** Records typing at a physical screen position, unless it happened outside the captured picture. */
+export function captureTypingMarker(physicalPoint: { x: number; y: number }, timeMs: number) {
+	const point = getUnclampedCapturePoint(getScreen().screenToDipPoint(physicalPoint));
+	if (!point || point.cx < 0 || point.cx > 1 || point.cy < 0 || point.cy > 1) return false;
+	activeRecordingZoomMarkers.push({ ...point, timeMs, interactionType: "typing" });
+	return true;
+}
+
 export function snapshotBrowserCursor() {
 	releaseHeldCursorButtons(getCursorCaptureElapsedMs());
 	return [...activeCursorSamples, ...activeRecordingZoomMarkers];
@@ -456,7 +474,7 @@ export function snapshotCursorTelemetryForPersistence() {
 	let lastPendingPointerMs = -1;
 	const pendingMarkers = new Set<CursorTelemetryPoint>();
 	for (const sample of pendingCursorSamples) {
-		if (sample.interactionType === "manual-zoom") pendingMarkers.add(sample);
+		if (!isPointerSample(sample)) pendingMarkers.add(sample);
 		else lastPendingPointerMs = sample.timeMs;
 	}
 	setPendingCursorSamples([

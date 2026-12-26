@@ -5,6 +5,15 @@ and the cursor source/license files in the application's `resources/licenses`
 directory (`Recordly.app/Contents/Resources/licenses` on macOS). Each component
 retains its own license; Recordly terms do not replace third-party permissions.
 
+## Recordly
+
+CaretCam is a modified version of [Recordly](https://github.com/webadderallorg/Recordly),
+Copyright (C) 2026 webadderall and contributors, licensed under the GNU Affero General
+Public License, version 3 (see [LICENSE.md](LICENSE.md)). CaretCam's changes, made since
+26 December 2026, are under the same license. The complete change history is at
+https://github.com/12thpassengineer/CaretCam. The notices below were written for Recordly
+and describe components that CaretCam includes as well.
+
 ## OpenScreen
 
 Recordly began as a fork of [OpenScreen](https://github.com/siddharthvaddem/openscreen).

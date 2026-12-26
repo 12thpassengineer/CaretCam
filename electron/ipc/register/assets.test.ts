@@ -284,7 +284,7 @@ it("stops asking Unsplash for a while once the quota is spent", async () => {
 	}
 });
 
-it("searches through the Recordly wallpaper service without sending any Unsplash key", async () => {
+it("searches through the CaretCam wallpaper service without sending any Unsplash key", async () => {
 	vi.stubEnv("RECORDLY_WALLPAPER_SEARCH_URL", "https://wallpapers.recordly.dev/");
 	vi.stubEnv("RECORDLY_UNSPLASH_ACCESS_KEY", "must-not-be-sent");
 	const search = handlers.get("search-unsplash-wallpapers")!;

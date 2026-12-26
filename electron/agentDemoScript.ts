@@ -163,7 +163,7 @@ export async function play(
 		}
 	}
 	await mouse("mouseMoved", current);
-	// Leave room for Recordly’s zoom ramps without altering press timestamps.
+	// Leave room for CaretCam’s zoom ramps without altering press timestamps.
 	await pause(950);
 	for (const [index, step] of script.steps.entries()) {
 		const startMs = clock();

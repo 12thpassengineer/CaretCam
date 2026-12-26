@@ -15,7 +15,7 @@ test("dedicated onboarding route fills its own window", async ({ page }) => {
 	await installDesktopBridge(page, "preview.mp4", { signedIn: false, onboarded: false });
 	await page.setViewportSize({ width: 760, height: 760 });
 	await page.goto("/?windowType=onboarding");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
 	await expect(tour).toBeVisible();
 	await expect(page.locator("[data-startup-intro]")).toHaveCount(0);
 	await expect(page.locator("html")).toHaveAttribute("data-window-type", "onboarding");
@@ -52,7 +52,7 @@ test("onboarding keeps boxed actions separate from its page and footer highlight
 		};
 	});
 	await page.goto("/?windowType=onboarding&onboardingPreview=1");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
 	const google = tour.getByRole("button", { name: "Continue with Google" });
 	await google.hover();
 	await expect(google).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -114,7 +114,7 @@ test("Replay logo reveal stays in Dev settings and can be used again", async ({ 
 		"aria-selected",
 		"true",
 	);
-	await expect(page.getByRole("dialog", { name: "Welcome to Recordly" })).toHaveCount(0);
+	await expect(page.getByRole("dialog", { name: "Welcome to CaretCam" })).toHaveCount(0);
 });
 
 test("Show onboarding opens directly after onboarding was completed", async ({ page }) => {
@@ -131,15 +131,15 @@ test("Show onboarding opens directly after onboarding was completed", async ({ p
 	await openDevSettings(page);
 	await page.getByRole("button", { name: "Show onboarding" }).click();
 	await expect(
-		page.getByRole("heading", { name: "Welcome to Recordly", exact: true }),
+		page.getByRole("heading", { name: "Welcome to CaretCam", exact: true }),
 	).toBeVisible();
 	await page
-		.getByRole("dialog", { name: "Welcome to Recordly" })
+		.getByRole("dialog", { name: "Welcome to CaretCam" })
 		.getByRole("button", { name: "Next", exact: true })
 		.click();
 	await expect(page.locator("[data-startup-intro]")).toHaveCount(0);
 	await expect(page.locator("html")).toHaveAttribute("data-preview-requested", "true");
-	await expect(page.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 });
 
 test("settings opens permissions and all onboarding pages keep the same layout", async ({
@@ -154,14 +154,14 @@ test("settings opens permissions and all onboarding pages keep the same layout",
 	await openDevSettings(page);
 	await page.getByRole("button", { name: "Show onboarding" }).click();
 	await expect(
-		page.getByRole("heading", { name: "Welcome to Recordly", exact: true }),
+		page.getByRole("heading", { name: "Welcome to CaretCam", exact: true }),
 	).toBeVisible();
 	await page
-		.getByRole("dialog", { name: "Welcome to Recordly" })
+		.getByRole("dialog", { name: "Welcome to CaretCam" })
 		.getByRole("button", { name: "Next", exact: true })
 		.click();
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
-	await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+	const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
+	await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 	await expect(tour.getByText("Allowed", { exact: true })).toHaveCount(2);
 	await expect
 		.poll(() =>
@@ -212,7 +212,7 @@ test("settings opens permissions and all onboarding pages keep the same layout",
 	await pages.getByRole("button", { name: "Permissions", exact: true }).focus();
 	await page.keyboard.press("Enter");
 	await expect(tour).toHaveAttribute("data-onboarding-state", "permissions");
-	await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+	await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 	expect(await tour.boundingBox()).toEqual(permissionBounds);
 	expect(await banner.boundingBox()).toEqual(bannerBounds);
 	const permissionHeading = (await tour.getByRole("heading", { level: 2 }).boundingBox())!;
@@ -221,7 +221,7 @@ test("settings opens permissions and all onboarding pages keep the same layout",
 		0,
 	);
 	const titleLogo = tour
-		.getByRole("heading", { name: "Allow Recordly to record" })
+		.getByRole("heading", { name: "Allow CaretCam to record" })
 		.locator(".onboarding-title-logo");
 	await expect(titleLogo).toHaveCount(1);
 	const titleLogoBounds = (await titleLogo.boundingBox())!;
@@ -243,13 +243,13 @@ test("settings opens permissions and all onboarding pages keep the same layout",
 	await openDevSettings(page);
 	await page.getByRole("button", { name: "Show onboarding" }).click();
 	await expect(
-		page.getByRole("heading", { name: "Welcome to Recordly", exact: true }),
+		page.getByRole("heading", { name: "Welcome to CaretCam", exact: true }),
 	).toBeVisible();
 	await page
-		.getByRole("dialog", { name: "Welcome to Recordly" })
+		.getByRole("dialog", { name: "Welcome to CaretCam" })
 		.getByRole("button", { name: "Next", exact: true })
 		.click();
-	await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+	await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 });
 
 productionTest(
@@ -265,9 +265,9 @@ productionTest(
 			};
 		});
 		await page.goto("/?windowType=onboarding");
-		const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
 		await expect(tour).toBeVisible({ timeout: 15000 });
-		await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+		await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 		await tour.getByRole("button", { name: "Back to account" }).click();
 		await expect(tour.getByRole("button", { name: "Continue as guest" })).toHaveCount(0);
 		await tour.getByRole("button", { name: "Next", exact: true }).click();
@@ -291,13 +291,13 @@ test("onboarding fits a compact window with reduced motion", async ({ page }) =>
 	await openDevSettings(page);
 	await page.getByRole("button", { name: "Show onboarding" }).click();
 	await expect(
-		page.getByRole("heading", { name: "Welcome to Recordly", exact: true }),
+		page.getByRole("heading", { name: "Welcome to CaretCam", exact: true }),
 	).toBeVisible();
 	await page
-		.getByRole("dialog", { name: "Welcome to Recordly" })
+		.getByRole("dialog", { name: "Welcome to CaretCam" })
 		.getByRole("button", { name: "Next", exact: true })
 		.click();
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
 	await expect(
 		tour.getByRole("button", { name: "Start recording", exact: true }),
 	).toBeInViewport();
@@ -337,16 +337,16 @@ test("short dark windows keep the banner and navigation visible while the accoun
 	await openDevSettings(page);
 	await page.getByRole("button", { name: "Show onboarding" }).click();
 	await expect(
-		page.getByRole("heading", { name: "Welcome to Recordly", exact: true }),
+		page.getByRole("heading", { name: "Welcome to CaretCam", exact: true }),
 	).toBeVisible();
 	await page
-		.getByRole("dialog", { name: "Welcome to Recordly" })
+		.getByRole("dialog", { name: "Welcome to CaretCam" })
 		.getByRole("button", { name: "Next", exact: true })
 		.click();
 	await page.setViewportSize({ width: 390, height: 600 });
 	await page.evaluate(() => document.documentElement.classList.add("dark"));
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
-	await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+	const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
+	await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 	await expect(
 		tour.getByRole("button", { name: "Start recording", exact: true }),
 	).toBeInViewport();
@@ -375,7 +375,7 @@ test("short dark windows keep the banner and navigation visible while the accoun
 	await expect(tour).toHaveJSProperty("scrollWidth", bounds!.width);
 	await page.screenshot({ path: "test-results/onboarding-narrow-account.png" });
 	await tour.getByRole("button", { name: "Next", exact: true }).click();
-	await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+	await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 });
 
 productionTest(
@@ -385,7 +385,7 @@ productionTest(
 		await page.setViewportSize({ width: 450, height: 450 });
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.goto("/?windowType=onboarding");
-		const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
 		const typography = () =>
 			tour.getByRole("heading", { level: 2 }).evaluate((element) => {
 				const heading = getComputedStyle(element);
@@ -402,14 +402,14 @@ productionTest(
 					headerGap: getComputedStyle(header).gap,
 				};
 			});
-		await expect(tour.getByRole("heading", { name: "Welcome to Recordly" })).toBeVisible();
+		await expect(tour.getByRole("heading", { name: "Welcome to CaretCam" })).toBeVisible();
 		const accountTypography = await typography();
 		const accountBanner = await tour.locator("[data-onboarding-artwork]").boundingBox();
 		await tour.getByPlaceholder("you@example.com").fill("test@email.com");
 		await tour.getByRole("button", { name: "Email me a code" }).click();
 		await expect(tour.getByText(/Enter code sent to/)).toBeVisible();
 		await completeSupabaseSignIn(page);
-		await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+		await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 		expect(await typography()).toEqual(accountTypography);
 		const permissionBanner = (await tour.locator("[data-onboarding-artwork]").boundingBox())!;
 		// The banner grows into spare space, so its height can change when the page content does.
@@ -445,7 +445,7 @@ productionTest(
 		await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible({
 			timeout: 20000,
 		});
-		const tour = page.getByRole("dialog", { name: "Welcome to Recordly", exact: true });
+		const tour = page.getByRole("dialog", { name: "Welcome to CaretCam", exact: true });
 		await expect(tour).toHaveCount(0);
 		await page.reload();
 		await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible();
@@ -466,7 +466,7 @@ productionTest(
 			};
 		});
 		await page.goto("/?windowType=editor");
-		const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
 		await tour.getByPlaceholder("you@example.com").fill("test@email.com");
 		const otpRequest = page.waitForRequest((request) => request.url().includes("/auth/v1/otp"));
 		await tour.getByRole("button", { name: "Email me a code" }).click();
@@ -483,7 +483,7 @@ productionTest(
 			code_verifier: expect.any(String),
 		});
 		await expect(tour).toHaveAttribute("data-onboarding-state", "permissions");
-		await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+		await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 		await expect(
 			tour
 				.getByRole("navigation", { name: "Onboarding pages" })
@@ -531,15 +531,15 @@ test("missing macOS permissions gate Start recording until access is allowed", a
 	});
 	await page.goto("/?windowType=onboarding&onboardingPreview=1");
 	await expect(
-		page.getByRole("heading", { name: "Welcome to Recordly", exact: true }),
+		page.getByRole("heading", { name: "Welcome to CaretCam", exact: true }),
 	).toBeVisible({ timeout: 15000 });
 	await page
-		.getByRole("dialog", { name: "Welcome to Recordly" })
+		.getByRole("dialog", { name: "Welcome to CaretCam" })
 		.getByRole("button", { name: "Next", exact: true })
 		.click();
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
 	const start = tour.getByRole("button", { name: "Start recording", exact: true });
-	await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+	await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 	await expect(start).toBeDisabled();
 	await page.setViewportSize({ width: 390, height: 600 });
 	await expect
@@ -563,7 +563,7 @@ test("missing macOS permissions gate Start recording until access is allowed", a
 	await page.evaluate(() => window.dispatchEvent(new Event("focus")));
 	await expect(page.locator("[data-permissions-confetti]")).toHaveCount(0);
 	await tour.getByRole("button", { name: "Back to account" }).click();
-	await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toHaveCount(0);
+	await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toHaveCount(0);
 	await tour.getByRole("button", { name: "Next", exact: true }).click();
 	await expect(page.locator("[data-permissions-confetti]")).toBeVisible();
 	await expect
@@ -601,9 +601,9 @@ for (const platform of ["win32", "linux"]) {
 		);
 		await page.goto("/?windowType=onboarding&onboardingPreview=1");
 		await expect(
-			page.getByRole("heading", { name: "Welcome to Recordly", exact: true }),
+			page.getByRole("heading", { name: "Welcome to CaretCam", exact: true }),
 		).toBeVisible({ timeout: 15000 });
-		const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
 		await expect(tour).toHaveAttribute("data-onboarding-state", "login");
 		await expect(tour.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
 		await expect(tour.getByText("Screen Recording", { exact: true })).toHaveCount(0);
@@ -655,7 +655,7 @@ productionTest(
 		await expect(tour).toBeVisible({ timeout: 15000 });
 		await expect(tour.getByRole("navigation")).toHaveCount(0);
 		await expect(tour.getByRole("button", { name: "Back to account" })).toHaveCount(0);
-		await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+		await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 		await expect(
 			tour.getByRole("button", { name: "Continue without signing in" }),
 		).not.toBeVisible();
@@ -693,9 +693,9 @@ for (const signedIn of [true, false]) {
 			};
 		});
 		await page.goto("/?windowType=onboarding&onboardingPreview=1");
-		const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
 		await expect(tour).toHaveAttribute("data-onboarding-state", "login");
-		await expect(tour.getByRole("heading", { name: "Welcome to Recordly" })).toBeVisible();
+		await expect(tour.getByRole("heading", { name: "Welcome to CaretCam" })).toBeVisible();
 		await expect(tour.getByPlaceholder("you@example.com")).toBeVisible();
 		await expect(tour.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 		await expect(tour.getByText("Your account", { exact: true })).toHaveCount(0);
@@ -757,7 +757,7 @@ for (const signedIn of [true, false]) {
 			),
 		).toBeNull();
 		await page.reload();
-		await expect(tour.getByRole("heading", { name: "Welcome to Recordly" })).toBeVisible();
+		await expect(tour.getByRole("heading", { name: "Welcome to CaretCam" })).toBeVisible();
 		await expectPlaying();
 	});
 }
@@ -778,12 +778,12 @@ test("Review permission setup uses onboarding preview in development", async ({ 
 		.click();
 	await page.getByRole("button", { name: "Review permission setup", exact: true }).click();
 	await expect(page.locator("html")).toHaveAttribute("data-preview-requested", "true");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly", exact: true });
+	const tour = page.getByRole("dialog", { name: "Welcome to CaretCam", exact: true });
 	await expect(tour.getByPlaceholder("you@example.com")).toBeVisible();
 	await tour.getByRole("button", { name: "Next", exact: true }).click();
 	await expect(tour.getByRole("navigation")).toBeVisible();
 	await expect(tour.getByRole("button", { name: "Back to account" })).toBeVisible();
-	await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+	await expect(tour.getByRole("heading", { name: "Allow CaretCam to record" })).toBeVisible();
 });
 
 test("welcome mark and video blend into floating blue blobs regardless of reduced motion", async ({
@@ -793,7 +793,7 @@ test("welcome mark and video blend into floating blue blobs regardless of reduce
 	await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
 	await page.setViewportSize({ width: 760, height: 760 });
 	await page.goto("/?windowType=onboarding&onboardingPreview=1");
-	await expect(page.getByRole("heading", { name: "Welcome to Recordly" })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Welcome to CaretCam" })).toBeVisible();
 	const styles = await page.locator(".onboarding-title-logo").evaluate((logo) => {
 		const style = getComputedStyle(logo);
 		const root = document.querySelector(".onboarding-layout")!;
@@ -829,7 +829,7 @@ for (const platform of ["win32", "linux"]) {
 			window.electronAPI.getPlatform = async () => platform;
 		}, platform);
 		await page.goto("/?windowType=onboarding&onboardingPreview=1");
-		const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const tour = page.getByRole("dialog", { name: "Welcome to CaretCam" });
 		const pages = tour.getByRole("navigation", { name: "Onboarding pages" });
 		await expect(pages.getByRole("button", { name: "Permissions", exact: true })).toHaveCount(
 			0,

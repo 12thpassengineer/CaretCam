@@ -52,12 +52,12 @@ with zipfile.ZipFile(zip_path, "w") as archive:
 }
 
 describe("Windows ZIP portable marker", () => {
-	it("adds the marker beside Recordly.exe in a real ZIP and leaves the installer alone", async () => {
+	it("adds the marker beside CaretCam.exe in a real ZIP and leaves the installer alone", async () => {
 		const root = await workspace();
-		const zip = path.join(root, "Recordly-windows-x64.zip");
-		const installer = path.join(root, "Recordly-windows-x64.exe");
+		const zip = path.join(root, "CaretCam-windows-x64.zip");
+		const installer = path.join(root, "CaretCam-windows-x64.exe");
 		await createZip(zip, {
-			"Recordly.exe": "exe",
+			"CaretCam.exe": "exe",
 			"resources/app.asar": "app",
 		});
 		expect((await readFile(zip)).subarray(0, 4)).toEqual(ZIP_MAGIC);
@@ -67,20 +67,20 @@ describe("Windows ZIP portable marker", () => {
 		const entry = await addPortableMarkerToZip(zip);
 
 		expect(entry).toBe(PORTABLE_MARKER_NAME);
-		expect(await readZipEntry(zip, PORTABLE_MARKER_NAME)).toContain("unpacked Recordly ZIP");
+		expect(await readZipEntry(zip, PORTABLE_MARKER_NAME)).toContain("unpacked CaretCam ZIP");
 		expect((await readFile(zip)).subarray(0, 4)).toEqual(ZIP_MAGIC);
 		expect(await readFile(installer)).toEqual(before);
 	});
 
-	it("follows Recordly.exe when an older archive keeps it under win-unpacked", async () => {
+	it("follows CaretCam.exe when an older archive keeps it under win-unpacked", async () => {
 		const root = await workspace();
-		const zip = path.join(root, "Recordly-windows-x64.zip");
+		const zip = path.join(root, "CaretCam-windows-x64.zip");
 		await createZip(zip, { "win-unpacked/Recordly.exe": "exe" });
 
 		const entry = await addPortableMarkerToZip(zip);
 
 		expect(entry).toBe(`win-unpacked/${PORTABLE_MARKER_NAME}`);
-		expect(await readZipEntry(zip, entry)).toContain("unpacked Recordly ZIP");
+		expect(await readZipEntry(zip, entry)).toContain("unpacked CaretCam ZIP");
 	});
 
 	it("refuses a tar file that only has a .zip name", async () => {

@@ -82,7 +82,7 @@ export function registerEditorAgent(
 				const token = request.token;
 				const scope = connections.scopeFor(token);
 				delete request.token;
-				if (!scope) return fail("Access denied. Check your Recordly agent permissions.");
+				if (!scope) return fail("Access denied. Check your CaretCam agent permissions.");
 				if (request.kind === "access") return socket.end(JSON.stringify({ scope }));
 				const e = request.edit;
 				if (!allowsEditorRequest(scope, request)) return fail("Access denied");
@@ -104,7 +104,7 @@ export function registerEditorAgent(
 					].includes(request.kind) ||
 					request.root !== (await realpath(library))
 				)
-					return fail("Wrong Recordly library");
+					return fail("Wrong CaretCam library");
 				request.root = library;
 				if (request.kind === "trash") {
 					if (pending) return fail("Editor busy");
@@ -255,7 +255,7 @@ export function registerEditorAgent(
 				if (connections.scopeFor(token) !== scope) return fail("Access revoked");
 				const sender = editor?.webContents;
 				if (!sender || !isTrustedRendererDocument(sender.getURL()))
-					return fail("Open a Recordly project first");
+					return fail("Open a CaretCam project first");
 				if (!capture && !mounted.has(sender)) return fail("Editor did not load");
 				if (e?.action === "workflow" && e.op === "request_share" && !editor?.isVisible())
 					return fail("Show the editor before requesting share approval.");
@@ -268,7 +268,7 @@ export function registerEditorAgent(
 					socket.setTimeout(900000);
 					request.outputPath = path.join(
 						app.getPath("downloads"),
-						"Recordly-" + id + "." + request.format,
+						"CaretCam-" + id + "." + request.format,
 					);
 				}
 				const authorized = () => connections.scopeFor(token) === scope;
@@ -323,8 +323,8 @@ export function registerEditorAgent(
 		() => true,
 		() => {
 			dialog.showErrorBox(
-				"Recordly could not load agent permissions",
-				"Quit connected agent apps now. Older sessions may still have access to saved projects. Check access to the MCP settings folder and restart Recordly before reconnecting.",
+				"CaretCam could not load agent permissions",
+				"Quit connected agent apps now. Older sessions may still have access to saved projects. Check access to the MCP settings folder and restart CaretCam before reconnecting.",
 			);
 			return false;
 		},
@@ -339,7 +339,7 @@ export function registerEditorAgent(
 			return {
 				clients: {},
 				captureSupported: false,
-				error: "Agent permissions unavailable. Quit connected agents and restart Recordly.",
+				error: "Agent permissions unavailable. Quit connected agents and restart CaretCam.",
 			};
 		const result = await connections.settings(action);
 		const editor = findEditor();

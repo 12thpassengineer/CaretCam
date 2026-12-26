@@ -11,7 +11,7 @@ vi.mock("./ipc/ffmpeg/binary", () => ({}));
 vi.mock("./ipc/project/manager", () => ({}));
 
 const launch = {
-	command: "Recordly",
+	command: "CaretCam",
 	args: ["a folder", "project"],
 	env: { RECORDLY_AGENT_TOKEN: "test" },
 };

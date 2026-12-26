@@ -40,11 +40,11 @@ function hasValue(value: string | undefined): value is string {
 	return typeof value === "string" && value.trim().length > 0;
 }
 
-/** Name of the empty file the Windows ZIP ships next to Recordly.exe. */
+/** Name of the empty file the Windows ZIP ships next to CaretCam.exe. */
 export const PORTABLE_MARKER_NAME = "recordly-portable.txt";
 
 /**
- * The unpacked ZIP from #886 ships a marker beside Recordly.exe.
+ * The unpacked ZIP from #886 ships a marker beside CaretCam.exe.
  * An installed copy, including one the user put in a custom folder, does not.
  * Marked copies under Program Files still go through the writability probe.
  */

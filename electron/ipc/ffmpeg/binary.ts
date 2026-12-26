@@ -330,7 +330,7 @@ export async function getFfmpegBinaryPath(excludedPath?: string): Promise<string
 
 export function getFfprobeBinaryPath(): Promise<string> {
 	// The npm darwin/arm64 probe can be an Intel executable. Prefer the native
-	// companion built alongside Recordly's FFmpeg, including for full-frame scans.
+	// companion built alongside CaretCam's FFmpeg, including for full-frame scans.
 	let sourceBuilt: string | null = null;
 	if (process.platform === "darwin") {
 		sourceBuilt = app.isPackaged

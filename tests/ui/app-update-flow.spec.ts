@@ -54,7 +54,7 @@ prod(updatePlacementTitle, async ({ page }) => {
 	});
 	await home.getByRole("button", { name: "Update available", exact: true }).click();
 	const details = page.getByRole("dialog", { name: "App update", exact: true });
-	await expect(details).toContainText("Recordly 1.4.1 is available.");
+	await expect(details).toContainText("CaretCam 1.4.1 is available.");
 	await expect(
 		details.getByRole("button", { name: "Download update", exact: true }),
 	).toBeVisible();
@@ -81,7 +81,7 @@ prod("a late update does not move the Home header controls", async ({ page }) =>
 		.getByRole("dialog", { name: "Projects dashboard" })
 		.locator(".app-frame-header");
 	const upgrade = header.getByRole("button", { name: "Upgrade", exact: true });
-	const account = header.getByRole("button", { name: "Recordly account", exact: true });
+	const account = header.getByRole("button", { name: "CaretCam account", exact: true });
 	await expect(account).toBeVisible();
 	await expect(upgrade).toBeVisible();
 	await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -140,7 +140,7 @@ test("update details retain background progress and show a blocked header restar
 			}),
 		),
 	);
-	await expect(details).toContainText("Recordly 2.0.0 is ready");
+	await expect(details).toContainText("CaretCam 2.0.0 is ready");
 	await expect(page.locator("html")).not.toHaveAttribute("data-restart-requested");
 	await page.keyboard.press("Escape");
 	await expect(details).not.toBeVisible();

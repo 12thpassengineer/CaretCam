@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useScopedT } from "@/contexts/I18nContext";
 import { reportError } from "@/lib/feedback/errorReporting";
+import { hostedServicesEnabled } from "@/shared/hostedServices";
 
 type ErrorReportButtonProps = {
 	error: string;
@@ -17,6 +18,8 @@ export function ErrorReportButton({
 	compact = false,
 	prepareReport,
 }: ErrorReportButtonProps) {
+	// Reports go to CaretCam's own support service, which knows nothing of this app.
+	if (!hostedServicesEnabled) return null;
 	// Remount state for a different failure, including while a previous send is pending.
 	return (
 		<ReportAction

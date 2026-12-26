@@ -713,7 +713,7 @@ async function openProject(projectPath: string, isCurrent: () => boolean, source
 	if (source === "agent") {
 		// A saved reference alone cannot authorize a new external file for an agent.
 		const roots = await Promise.all(
-			[await getRecordingsDirPath(), path.join(app.getPath("videos"), "Recordly-Media")].map(
+			[await getRecordingsDirPath(), path.join(app.getPath("videos"), "CaretCam-Media")].map(
 				(dir) => fs.realpath(dir).catch(() => null),
 			),
 		);
@@ -739,7 +739,7 @@ async function openProject(projectPath: string, isCurrent: () => boolean, source
 				return {
 					success: false,
 					canceled: false,
-					message: "Open this project in Recordly to approve external media.",
+					message: "Open this project in CaretCam to approve external media.",
 				};
 			}
 			exact.add(value);

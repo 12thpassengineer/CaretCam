@@ -4,7 +4,7 @@ import { formatConnection } from "./mcpConfig";
 
 it("preserves the same local launch settings in each client format", () => {
 	const connection = {
-		command: "C:\\Program Files\\Recordly.exe",
+		command: "C:\\Program Files\\CaretCam.exe",
 		args: ["server.mjs", "My Projects", "動画"],
 		env: { RECORDLY_AGENT_TOKEN: "test", RECORDLY_AGENT_DIR: 'a "quoted" path' },
 	};

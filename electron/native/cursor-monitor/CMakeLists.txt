@@ -8,4 +8,4 @@ add_executable(cursor-monitor src/main.cpp)
 
 set_property(TARGET cursor-monitor PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-target_link_libraries(cursor-monitor PRIVATE user32 dwmapi)
+target_link_libraries(cursor-monitor PRIVATE user32 dwmapi ole32 oleaut32 oleacc uuid uiautomationcore)

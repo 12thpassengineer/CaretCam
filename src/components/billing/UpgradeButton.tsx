@@ -1,10 +1,11 @@
 import { Button } from "@heroui/react";
 import { useScopedT } from "@/contexts/I18nContext";
+import { hostedServicesEnabled } from "@/shared/hostedServices";
 import { useBilling } from "./BillingProvider";
 import { getDiscountPercent, getPlusPrice } from "./pricingOffer";
 
 export function showUpgradePromotion() {
-	return !import.meta.env.DEV;
+	return !import.meta.env.DEV && hostedServicesEnabled;
 }
 
 export function UpgradeButton({

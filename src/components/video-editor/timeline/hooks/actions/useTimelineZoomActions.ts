@@ -1,8 +1,15 @@
 import type { Span } from "dnd-timeline";
 import { useCallback, useMemo } from "react";
-import type { ClipRegion, CursorTelemetryPoint, ZoomFocus, ZoomRegion } from "../../../types";
+import type {
+	ClipRegion,
+	CursorTelemetryPoint,
+	ZoomFocus,
+	ZoomMode,
+	ZoomRegion,
+} from "../../../types";
 import { DEFAULT_ZOOM_BLOCK_DURATION_MS } from "../../core/constants";
 import type { ZoomPresentationOptions } from "../../core/zoomPresentation";
+import type { TypingMarker } from "../../typingCandidates";
 import { buildInteractionZoomSuggestions } from "../../zoomSuggestionUtils";
 import { timelineNotifications } from "../utils/timelineNotifications";
 
@@ -17,15 +24,17 @@ interface UseTimelineZoomActionsParams {
 		clip: ClipRegion[];
 	};
 	cursorTelemetry: CursorTelemetryPoint[];
+	typingMarkers?: TypingMarker[];
 	zoomPresentationOptions?: ZoomPresentationOptions;
 	onZoomAdded: (span: Span) => void;
-	onZoomSuggested?: (span: Span, focus: ZoomFocus) => void;
+	onZoomSuggested?: (span: Span, focus: ZoomFocus, mode?: ZoomMode) => void;
 }
 
 export function useTimelineZoomActions({
 	timeline,
 	regions,
 	cursorTelemetry,
+	typingMarkers,
 	zoomPresentationOptions,
 	onZoomAdded,
 	onZoomSuggested,
@@ -112,6 +121,7 @@ export function useTimelineZoomActions({
 			return null;
 		return buildInteractionZoomSuggestions({
 			cursorTelemetry,
+			typingMarkers,
 			clipRegions,
 			totalMs,
 			motion: { zoomInDurationMs, zoomOutDurationMs },
@@ -121,6 +131,7 @@ export function useTimelineZoomActions({
 		videoDuration,
 		zoomRegions.length,
 		cursorTelemetry,
+		typingMarkers,
 		clipRegions,
 		totalMs,
 		zoomInDurationMs,
@@ -149,6 +160,7 @@ export function useTimelineZoomActions({
 			emptyTrackSuggestions ??
 			buildInteractionZoomSuggestions({
 				cursorTelemetry,
+				typingMarkers,
 				clipRegions,
 				totalMs,
 				motion: zoomPresentationOptions,
@@ -181,8 +193,9 @@ export function useTimelineZoomActions({
 			return;
 		}
 
-		for (const { focus, ...span } of result.suggestions) {
-			onZoomSuggested(span, focus);
+		for (const { focus, mode, ...span } of result.suggestions) {
+			if (mode) onZoomSuggested(span, focus, mode);
+			else onZoomSuggested(span, focus);
 		}
 
 		timelineNotifications.success(
@@ -193,6 +206,7 @@ export function useTimelineZoomActions({
 		totalMs,
 		onZoomSuggested,
 		cursorTelemetry,
+		typingMarkers,
 		clipRegions,
 		zoomPresentationOptions,
 		emptyTrackSuggestions,

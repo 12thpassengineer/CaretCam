@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ChatWarning, Cloud, GearSix, House, Plus } from "@/components/ui/icons";
 import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { useI18n as useUiLocale } from "@/contexts/I18nContext";
+import { hostedServicesEnabled } from "@/shared/hostedServices";
 import { FolderRow } from "./FolderRow";
 import { SidebarCards } from "./SidebarCards";
 
@@ -56,7 +57,7 @@ export function DashboardSidebar({
 						<House weight="fill" className="size-[18px]" />
 						{uiText("ui.home")}
 					</Button>
-					<Button
+					{hostedServicesEnabled && <Button
 						variant="ghost"
 						className={navClass(section === "shared")}
 						aria-current={section === "shared" ? "page" : undefined}
@@ -67,7 +68,7 @@ export function DashboardSidebar({
 							className="size-[18px]"
 						/>
 						{uiText("ui.sharedLinks")}
-					</Button>
+					</Button>}
 				</nav>
 				<div className="sliding-highlight-group mb-2 mt-9 flex items-center justify-between pl-3">
 					<SlidingHighlight />

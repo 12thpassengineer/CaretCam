@@ -11,6 +11,7 @@ import {
 	parseRecordingDisplayDimming,
 	RECORDING_DISPLAY_DIMMING_KEY,
 } from "@/lib/recordingDisplayDimming";
+import { hostedServicesEnabled } from "@/shared/hostedServices";
 import { SettingsRow } from "../SettingsRow";
 import { SettingsCategory, type SettingsSection, SettingsSections } from "../SettingsSections";
 import { AgentSettings } from "./AgentSettings";
@@ -171,7 +172,7 @@ export function DashboardSettings({
 					"motion",
 					"shortcuts",
 					...(window.electronAPI?.agentSettings ? ["agents" as const] : []),
-					"account",
+					...(hostedServicesEnabled ? ["account" as const] : []),
 					...(import.meta.env.DEV ? ["developer" as const] : []),
 				]}
 			>

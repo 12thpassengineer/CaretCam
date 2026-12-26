@@ -16,6 +16,8 @@ import {
 	systemPreferences,
 	Tray,
 } from "electron";
+import { DEDICATED_GPU_SETTING_KEY } from "../src/shared/dedicatedGpu";
+import { hostedServicesEnabled } from "../src/shared/hostedServices";
 import { hasCompletedOnboarding } from "../src/shared/onboarding";
 import { isDemoSession } from "./agentDemo";
 import { activateFromDesktopIcon } from "./appActivation";
@@ -191,8 +193,22 @@ app.on("web-contents-created", (_event, contents) => {
 });
 
 function configureGpuAccelerationSwitches() {
-	const { useAngle, useGl, disableFeatures, enableSoftwareWebGl, allowWebGlAfterGpuReset } =
-		getGpuSwitches(process.platform, process.env);
+	const {
+		useAngle,
+		useGl,
+		disableFeatures,
+		enableSoftwareWebGl,
+		allowWebGlAfterGpuReset,
+		preferDedicatedGpu,
+	} = getGpuSwitches(
+		process.platform,
+		process.env,
+		readAppSetting(DEDICATED_GPU_SETTING_KEY) !== false,
+	);
+	if (preferDedicatedGpu) {
+		// Chromium spells this one with underscores.
+		app.commandLine.appendSwitch("force_high_performance_gpu");
+	}
 	if (useAngle) {
 		app.commandLine.appendSwitch("use-angle", useAngle);
 	}
@@ -321,14 +337,14 @@ const authCallbacks = createAuthCallbackController({
 	loopbackReturn: process.platform !== "darwin",
 	focusApp: () => bringAppForward(),
 });
-// Lets a browser link (e.g. "Open in Recordly") that launched a new process on
+// Lets a browser link (e.g. "Open in CaretCam") that launched a new process on
 // Windows/Linux bring the running instance forward instead of a new window.
 const appLinks = createAppLinkRelay({
 	directory: path.join(app.getPath("userData"), "app-links"),
 	protocol: authCallbacks.protocol,
 });
 
-/** Bring Recordly forward after a sign-in return or an "Open in Recordly" link. */
+/** Bring CaretCam forward after a sign-in return or an "Open in CaretCam" link. */
 function bringAppForward() {
 	if (isAppQuitting) return;
 	focusOrCreateMainWindow();
@@ -352,7 +368,7 @@ async function forwardActivationLink(): Promise<boolean> {
 	// server environment, so look for the running development app explicitly.
 	if (!app.isPackaged && findActivationLink(process.argv, "recordly-dev"))
 		return createAppLinkRelay({
-			directory: path.join(app.getPath("appData"), "Recordly-dev", "app-links"),
+			directory: path.join(app.getPath("appData"), "CaretCam-dev", "app-links"),
 			protocol: "recordly-dev",
 		}).forward();
 	// Repeated clicks on the shortcut bring the running app forward instead of
@@ -412,7 +428,7 @@ function closeEditorWindowToHud(window: BrowserWindow | null) {
 
 	// The HUD renderer normally remains hidden while the editor is open so
 	// recording finalization can continue. Restore that HUD before destroying
-	// the editor, keeping Recordly in its ready-to-record state on the taskbar.
+	// the editor, keeping CaretCam in its ready-to-record state on the taskbar.
 	window.hide();
 	if (mainWindow === window) {
 		mainWindow = null;
@@ -1125,7 +1141,7 @@ function updateTrayMenu(recording: boolean = false) {
 	const trayIcon = recording ? getRecordingTrayIcon() : getDefaultTrayIcon();
 	const trayToolTip = recording
 		? nativeT("stopTooltip", { source: selectedSourceName })
-		: "Recordly";
+		: "CaretCam";
 	const menuTemplate = recording
 		? [
 				{
@@ -1379,7 +1395,9 @@ app.on("second-instance", async (_event, commandLine, _workingDirectory, additio
 app.whenReady().then(async () => {
 	setNativeLocale(String(readAppSetting("recordly.locale") || app.getLocale()));
 	authCallbacks.startDevServer();
-	if (process.defaultApp && process.argv[1]) {
+	if (!hostedServicesEnabled) {
+		// recordly:// links belong to the official app. Do not take them over.
+	} else if (process.defaultApp && process.argv[1]) {
 		app.setAsDefaultProtocolClient(authCallbacks.protocol, process.execPath, [
 			path.resolve(process.argv[1]),
 		]);
@@ -1407,7 +1425,11 @@ app.whenReady().then(async () => {
 	if (process.platform === "win32" && !process.windowsStore) {
 		// Dev gets its own taskbar identity; sharing the installed app's ID makes
 		// Windows show the installed shortcut's icon for dev windows.
-		app.setAppUserModelId(IS_DEV ? "dev.recordly.app.dev" : "dev.recordly.app");
+		app.setAppUserModelId(
+			IS_DEV
+				? "io.github.12thpassengineer.caretcam.dev"
+				: "io.github.12thpassengineer.caretcam",
+		);
 	}
 
 	session.defaultSession.setPermissionCheckHandler(
@@ -1449,7 +1471,7 @@ app.whenReady().then(async () => {
 		},
 	);
 
-	// Recordly does not use WebHID, Web Serial, or WebUSB. Do not grant devices by default.
+	// CaretCam does not use WebHID, Web Serial, or WebUSB. Do not grant devices by default.
 	session.defaultSession.setDevicePermissionHandler(() => false);
 
 	// macOS prompts for camera and microphone access at the point of use. Asking
@@ -1599,7 +1621,7 @@ app.whenReady().then(async () => {
 		}, 750);
 	}
 
-	// Resolve getDisplayMedia to the source chosen in Recordly or the Linux portal.
+	// Resolve getDisplayMedia to the source chosen in CaretCam or the Linux portal.
 	//
 	// IMPORTANT: The callback must receive a plain { id, name } Video object.
 	// Passing the full DesktopCapturerSource (with thumbnail, appIcon, etc.)

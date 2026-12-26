@@ -23,7 +23,7 @@ describe("isTrustedCaptureDocumentUrl", () => {
 		PACKAGED_HUD_URL,
 		FILE_HUD_URL,
 		`${DEV_HUD_URL}#microphone`,
-	])("accepts a Recordly HUD document: %s", (candidateUrl) => {
+	])("accepts a CaretCam HUD document: %s", (candidateUrl) => {
 		expect(isTrustedCaptureDocumentUrl(candidateUrl, TRUSTED_DOCUMENT_BASE_URLS)).toBe(true);
 	});
 
@@ -43,7 +43,7 @@ describe("isTrustedCaptureDocumentUrl", () => {
 		"file:///C:/Program%20Files/Recordly/resources/app.asar/dist/index.html/child?windowType=hud-overlay",
 		"data:text/html,recordly?windowType=hud-overlay",
 		"not a url",
-	])("rejects a non-Recordly capture document: %s", (candidateUrl) => {
+	])("rejects a non-CaretCam capture document: %s", (candidateUrl) => {
 		expect(isTrustedCaptureDocumentUrl(candidateUrl, TRUSTED_DOCUMENT_BASE_URLS)).toBe(false);
 	});
 
@@ -185,7 +185,7 @@ describe("shouldGrantDisplayCapture", () => {
 	it.each([
 		["another BrowserWindow", { isTrustedCaptureWindow: false }],
 		["a subframe", { isMainFrame: false }],
-		["a non-Recordly document", { currentDocumentUrl: "https://example.com/" }],
+		["a non-CaretCam document", { currentDocumentUrl: "https://example.com/" }],
 		["a mismatched origin", { securityOrigin: "http://127.0.0.1:43127" }],
 		["a malformed origin", { securityOrigin: "not an origin" }],
 		["an origin with a path", { securityOrigin: "http://localhost:5173/other" }],

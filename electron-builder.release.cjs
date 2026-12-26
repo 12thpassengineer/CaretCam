@@ -13,8 +13,8 @@ module.exports = function releaseConfiguration() {
 		publish: [
 			{
 				provider: "github",
-				owner: "webadderallorg",
-				repo: "Recordly",
+				owner: "12thpassengineer",
+				repo: "CaretCam",
 				tagNamePrefix: "v",
 				publishAutoUpdate: true,
 			},

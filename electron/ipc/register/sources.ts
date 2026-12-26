@@ -207,7 +207,7 @@ export async function getDesktopSources(
 	const ownWindowNames = new Set(
 		[
 			app.getName(),
-			"Recordly",
+			"CaretCam",
 			...BrowserWindow.getAllWindows().flatMap((win) => {
 				const title = win.getTitle().trim();
 				return title ? [title] : [];
@@ -794,7 +794,7 @@ body{background:transparent;overflow:hidden;width:100vw;height:100vh}
 				// Preserve unsaved edits and exports. Reveal the file only after the
 				// HUD finishes writing it, when the editor cannot hydrate the session.
 				void recordingEditorLoading.wait().then(({ error, videoPath }) => {
-					if (error) dialog.showErrorBox("Recordly", error);
+					if (error) dialog.showErrorBox("CaretCam", error);
 					else if (videoPath) shell.showItemInFolder(videoPath);
 				});
 			} else setCurrentProjectPath(null);

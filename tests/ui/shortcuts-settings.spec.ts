@@ -18,7 +18,7 @@ test("Shortcuts has its own settings section with inline editing, save and reset
 	await page.getByRole("button", { name: "Home", exact: true }).click();
 	const dashboard = page.getByRole("dialog", { name: "Projects dashboard", exact: true });
 	await expect(dashboard).toBeVisible({ timeout: 60000 });
-	await dashboard.getByRole("button", { name: "Recordly account", exact: true }).click();
+	await dashboard.getByRole("button", { name: "CaretCam account", exact: true }).click();
 	await page
 		.getByRole("dialog", { name: "Account menu", exact: true })
 		.getByRole("button", { name: "Settings", exact: true })

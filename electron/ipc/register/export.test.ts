@@ -80,7 +80,7 @@ describe("export save dialog names", () => {
 		);
 		const outputPath = path.join(
 			downloads,
-			"Recordly-12345678-1234-1234-1234-123456789abc.wav",
+			"CaretCam-12345678-1234-1234-1234-123456789abc.wav",
 		);
 		const tempPath = path.join(dir, "export-temp.wav");
 		await fs.writeFile(tempPath, "audio");

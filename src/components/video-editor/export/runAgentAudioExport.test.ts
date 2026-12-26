@@ -88,7 +88,7 @@ it("passes clip audio overrides and sidecar timing to the normal offline mixer",
 	);
 	expect(mocks.finalize).toHaveBeenCalledWith({
 		tempPath: "/tmp/mix.wav",
-		fileName: "Recordly.wav",
+		fileName: "CaretCam.wav",
 		outputPath: start.outputPath,
 	});
 	expect(mocks.discard).not.toHaveBeenCalled();

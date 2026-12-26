@@ -1,8 +1,11 @@
 import { Button, Switch } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorReportButton } from "@/components/feedback/ErrorReportButton";
+import { openExternalLink, SOURCE_CODE_URL } from "@/components/feedback/FeedbackLinks";
 import { SettingsRow } from "@/components/video-editor/SettingsRow";
 import { useI18n } from "@/contexts/I18nContext";
+import { loadAppSetting, saveAppSetting } from "@/lib/appSettings";
+import { DEDICATED_GPU_SETTING_KEY } from "@/shared/dedicatedGpu";
 
 type Preferences = Awaited<ReturnType<Window["electronAPI"]["getApplicationPreferences"]>>;
 type PreferencePatch = Parameters<Window["electronAPI"]["setApplicationPreferences"]>[0];
@@ -13,6 +16,9 @@ export function ApplicationSettings() {
 	const [preferences, setPreferences] = useState<Preferences | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [useDedicatedGpu, setUseDedicatedGpu] = useState(
+		() => loadAppSetting<boolean>(DEDICATED_GPU_SETTING_KEY) !== false,
+	);
 	const pending = useRef(false);
 	const mounted = useRef(true);
 	const run = useCallback(
@@ -28,7 +34,7 @@ export function ApplicationSettings() {
 					throw new Error(
 						t(
 							"settings.application.restart",
-							"Restart Recordly to load application preferences.",
+							"Restart CaretCam to load application preferences.",
 						),
 					);
 				const result = patch
@@ -67,8 +73,8 @@ export function ApplicationSettings() {
 	}, [run]);
 	const isMac = preferences?.platform === "darwin";
 	const showLabel = isMac
-		? t("settings.application.showDock", "Show Recordly in the Dock")
-		: t("settings.application.showTaskbar", "Show Recordly in the taskbar");
+		? t("settings.application.showDock", "Show CaretCam in the Dock")
+		: t("settings.application.showTaskbar", "Show CaretCam in the taskbar");
 	const hideLabel = isMac
 		? t("settings.application.hideDock", "Hide from Dock while recording")
 		: t("settings.application.hideTaskbar", "Hide from taskbar while recording");
@@ -124,11 +130,11 @@ export function ApplicationSettings() {
 									? isMac
 										? t(
 												"settings.application.hideDockDependency",
-												"Turn on Show Recordly in the Dock to use this option.",
+												"Turn on Show CaretCam in the Dock to use this option.",
 											)
 										: t(
 												"settings.application.hideTaskbarDependency",
-												"Turn on Show Recordly in the taskbar to use this option.",
+												"Turn on Show CaretCam in the taskbar to use this option.",
 											)
 									: isMac
 										? t(
@@ -148,9 +154,34 @@ export function ApplicationSettings() {
 								false,
 								(launchAtLogin) => void run({ launchAtLogin }),
 							)}
+						{preferences.platform === "win32" &&
+							toggle(
+								t("settings.application.dedicatedGpu", "Use the dedicated graphics card"),
+								useDedicatedGpu,
+								false,
+								(enabled) => {
+									if (saveAppSetting(DEDICATED_GPU_SETTING_KEY, enabled))
+										setUseDedicatedGpu(enabled);
+								},
+								t(
+									"settings.application.dedicatedGpuDescription",
+									"Faster previews and exports on computers with two graphics chips, but uses more battery. Restart the app to apply.",
+								),
+							)}
 					</div>
 				</>
 			)}
+			<p className="text-xs text-muted">
+				An independent fork of Recordly. Free software under the GNU AGPLv3, without
+				warranty.{" "}
+				<button
+					type="button"
+					className="cursor-pointer underline underline-offset-2"
+					onClick={() => void openExternalLink(SOURCE_CODE_URL, SOURCE_CODE_URL)}
+				>
+					Source code
+				</button>
+			</p>
 			{error && (
 				<div className="flex items-center justify-between gap-3">
 					<p role="alert" className="text-xs text-danger">

@@ -962,7 +962,7 @@ it.each([
 ])("protects a packaged Mac session when its executable is %s", async (change) => {
 	usePackagedMac();
 	const originalPath = process.execPath;
-	const binary = path.join(native.directory, "Recordly");
+	const binary = path.join(native.directory, "CaretCam");
 	await fs.writeFile(binary, "running");
 	process.execPath = binary;
 	try {

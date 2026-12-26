@@ -4,10 +4,12 @@ import {
 	getClipSourceEndMs,
 	getClipSourceStartMs,
 	type ZoomFocus,
+	type ZoomMode,
 } from "../types";
 import { getCursorPressIntervals } from "../videoPlayback/cursorPress";
 import { getZoomPresentationTiming, type ZoomPresentationOptions } from "./core/zoomPresentation";
 import { detectInteractionCandidates } from "./cursorInteractionCandidates";
+import { detectTypingCandidates, isFarFromTyping, type TypingMarker } from "./typingCandidates";
 
 export {
 	DWELL_MOVE_THRESHOLD,
@@ -32,7 +34,8 @@ export interface CursorInteractionCandidate extends ZoomDwellCandidate {
 		| "text-focus-like"
 		| "dropdown-open"
 		| "text-selection"
-		| "text-field-click";
+		| "text-field-click"
+		| "typing";
 	source: "explicit" | "heuristic";
 }
 
@@ -40,6 +43,8 @@ export interface SuggestedZoomRegion {
 	start: number;
 	end: number;
 	focus: ZoomFocus;
+	/** Set to "manual" for typing: the camera stays on the text, not on the resting mouse. */
+	mode?: ZoomMode;
 }
 
 export type InteractionZoomSuggestionStatus =
@@ -179,7 +184,19 @@ function buildClickClusters(clicks: CursorInteractionCandidate[]) {
 		const clickMs = click.centerTimeMs;
 		const releaseMs = click.endTimeMs ?? clickMs;
 		const cluster = clusters[clusters.length - 1];
-		if (!cluster || clickMs - cluster.releaseMs > CLICK_CLUSTER_MERGE_GAP_MS) {
+		// Typing holds the camera still, so it only shares a zoom with clicks in view.
+		const involvesTyping =
+			click.kind === "typing" || cluster?.strongest.kind === "typing";
+		const needsOwnPose =
+			cluster &&
+			involvesTyping &&
+			(click.kind === cluster.strongest.kind ||
+				isFarFromTyping(click.focus, cluster.strongest.focus));
+		if (
+			!cluster ||
+			needsOwnPose ||
+			clickMs - cluster.releaseMs > CLICK_CLUSTER_MERGE_GAP_MS
+		) {
 			clusters.push({
 				firstClickMs: clickMs,
 				lastClickMs: clickMs,
@@ -197,13 +214,22 @@ function buildClickClusters(clicks: CursorInteractionCandidate[]) {
 
 export function buildInteractionZoomSuggestions(params: {
 	cursorTelemetry: CursorTelemetryPoint[];
+	/** Text caret positions noted while the user typed, in recording time. */
+	typingMarkers?: readonly TypingMarker[];
 	/** Telemetry uses recording time; zoom blocks use the edited timeline. */
 	clipRegions?: ClipRegion[];
 	totalMs: number;
 	reservedSpans?: Array<{ start: number; end: number }>;
 	motion?: ZoomPresentationOptions;
 }): InteractionZoomSuggestionResult {
-	const { cursorTelemetry, clipRegions = [], totalMs, reservedSpans = [], motion } = params;
+	const {
+		cursorTelemetry,
+		typingMarkers = [],
+		clipRegions = [],
+		totalMs,
+		reservedSpans = [],
+		motion,
+	} = params;
 
 	if (totalMs <= 0) {
 		return { status: "no-slots", suggestions: [] };
@@ -213,11 +239,12 @@ export function buildInteractionZoomSuggestions(params: {
 		cursorTelemetry,
 		clipRegions.length > 0 ? Number.MAX_SAFE_INTEGER : totalMs,
 	);
-	if (normalizedSamples.length === 0) {
+	if (normalizedSamples.length === 0 && typingMarkers.length === 0) {
 		return { status: "no-telemetry", suggestions: [] };
 	}
 
 	if (
+		typingMarkers.length === 0 &&
 		normalizedSamples.length === 1 &&
 		!isExplicitClickType(normalizedSamples[0].interactionType)
 	) {
@@ -228,13 +255,19 @@ export function buildInteractionZoomSuggestions(params: {
 	const recordingEndMs =
 		clipRegions.length > 0
 			? Math.max(
-					normalizedSamples[normalizedSamples.length - 1].timeMs,
+					normalizedSamples[normalizedSamples.length - 1]?.timeMs ?? 0,
 					...clipRegions.map(getClipSourceEndMs),
 				)
 			: totalMs;
-	const clickCandidates = detectInteractionCandidates(normalizedSamples, recordingEndMs).filter(
+	const pressCandidates = detectInteractionCandidates(normalizedSamples, recordingEndMs).filter(
 		(candidate) => candidate.source === "explicit",
 	);
+	const clickCandidates = [
+		...pressCandidates,
+		...detectTypingCandidates(typingMarkers, pressCandidates).filter(
+			({ centerTimeMs }) => centerTimeMs < recordingEndMs,
+		),
+	];
 
 	if (clickCandidates.length === 0) {
 		return { status: "no-interactions", suggestions: [] };
@@ -322,7 +355,12 @@ export function buildInteractionZoomSuggestions(params: {
 			// Keep at least half a second of anticipation where the cut allows it.
 			const leadSlack = Math.max(0, Math.floor(firstClickMs - start - MIN_AUTO_ZOOM_LEAD_MS));
 			blocks.push({
-				region: { start, end, focus: strongest.focus },
+				region: {
+					start,
+					end,
+					focus: strongest.focus,
+					...(strongest.kind === "typing" ? { mode: "manual" as const } : {}),
+				},
 				latestEnd: Math.min(Math.floor(limit), end + leadSlack),
 			});
 		}

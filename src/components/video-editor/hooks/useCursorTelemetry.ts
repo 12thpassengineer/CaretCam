@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { useTimelineState } from "../state/useTimelineState";
 import type { RecordingZoomMarker } from "../timeline/recordingZoomMarkers";
+import type { TypingMarker } from "../timeline/typingCandidates";
 import { normalizeCursorTelemetry } from "../timeline/zoomSuggestionUtils";
 import type { CursorTelemetryPoint } from "../types";
 import {
@@ -28,6 +29,7 @@ export function useCursorTelemetry({
 }: UseCursorTelemetryInput) {
 	const pendingRetryTimeoutRef = useRef<number | null>(null);
 	const [recordingZoomMarkers, setRecordingZoomMarkers] = useState<RecordingZoomMarker[]>([]);
+	const [typingMarkers, setTypingMarkers] = useState<TypingMarker[]>([]);
 	const { setCursorTelemetry, setCursorTelemetrySourcePath } = timeline;
 
 	useEffect(() => {
@@ -50,6 +52,7 @@ export function useCursorTelemetry({
 					setCursorTelemetry([]);
 					setCursorTelemetrySourcePath(null);
 					setRecordingZoomMarkers([]);
+					setTypingMarkers([]);
 				}
 				return;
 			}
@@ -58,6 +61,7 @@ export function useCursorTelemetry({
 				if (!mounted) return;
 				setCursorTelemetry(result.success ? result.samples : []);
 				setRecordingZoomMarkers(result.success ? (result.recordingZoomMarkers ?? []) : []);
+				setTypingMarkers(result.success ? (result.typingMarkers ?? []) : []);
 				setCursorTelemetrySourcePath(videoSourcePath);
 				if (
 					!result.success ||
@@ -69,6 +73,7 @@ export function useCursorTelemetry({
 				if (!mounted) return;
 				setCursorTelemetry([]);
 				setRecordingZoomMarkers([]);
+				setTypingMarkers([]);
 				setCursorTelemetrySourcePath(videoSourcePath);
 				scheduleRetry();
 			}
@@ -124,5 +129,6 @@ export function useCursorTelemetry({
 		normalizedCursorTelemetry: normalized,
 		effectiveCursorTelemetry: effective,
 		recordingZoomMarkers,
+		typingMarkers,
 	};
 }

@@ -25,7 +25,7 @@ const OFFLINE_IMAGE_LIMIT = 12 * 1024 * 1024;
 declare const __RECORDLY_WALLPAPER_SEARCH_URL__: string | undefined;
 declare const __RECORDLY_UNSPLASH_ACCESS_KEY__: string | undefined;
 
-// Release builds talk to Recordly's wallpaper search service, which holds the Unsplash key.
+// Release builds talk to CaretCam's wallpaper search service, which holds the Unsplash key.
 // Development builds may call Unsplash directly with a key from .env.local instead.
 type SearchBackend = { kind: "service"; base: string } | { kind: "direct"; key: string };
 type PhotoSearch = UnsplashSearchResult & { quotaSpent?: boolean };
@@ -114,7 +114,7 @@ async function searchPhotos(
 		const url = new URL(`${backend.base}/v1/photos`);
 		if (query !== undefined) url.searchParams.set("query", query);
 		if (automatic && query !== undefined) url.searchParams.set("feed", "1");
-		// A runtime URL override must never redirect a Recordly session to another server.
+		// A runtime URL override must never redirect a CaretCam session to another server.
 		const bundled =
 			typeof __RECORDLY_WALLPAPER_SEARCH_URL__ === "string"
 				? parseWallpaperSearchServiceUrl(__RECORDLY_WALLPAPER_SEARCH_URL__)

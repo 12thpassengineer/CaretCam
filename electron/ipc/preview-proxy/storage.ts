@@ -5,7 +5,7 @@ import path from "node:path";
 import { app, shell } from "electron";
 import { withIdleSession } from "../../instanceSession";
 
-const CACHE_NAME = /^Recordly-Previews-[a-f0-9]{64}$/i;
+const CACHE_NAME = /^CaretCam-Previews-[a-f0-9]{64}$/i;
 const CACHE_PROBE_ID = "0".repeat(64);
 function canonical(root: string) {
 	try {
@@ -27,7 +27,7 @@ function forbiddenPreviewRoots() {
 		app.isPackaged
 			? path.join(process.resourcesPath, "assets")
 			: path.join(app.getAppPath(), "public"),
-		...(process.windowsStore ? [path.join(app.getPath("videos"), "Recordly")] : []),
+		...(process.windowsStore ? [path.join(app.getPath("videos"), "CaretCam")] : []),
 	];
 }
 
@@ -38,7 +38,7 @@ function fallbackPreviewParent(roots: string[]) {
 	} catch {
 		return null;
 	}
-	const probe = path.join(appData, "Recordly-Previews-" + CACHE_PROBE_ID);
+	const probe = path.join(appData, "CaretCam-Previews-" + CACHE_PROBE_ID);
 	return roots.some((root) => isInsideRoot(probe, root)) ? null : appData;
 }
 
@@ -46,7 +46,7 @@ function previewCacheParents() {
 	const siblingParent = path.dirname(canonical(app.getPath("userData")));
 	const parents = new Set([siblingParent]);
 	const roots = forbiddenPreviewRoots();
-	const siblingProbe = path.join(siblingParent, "Recordly-Previews-" + CACHE_PROBE_ID);
+	const siblingProbe = path.join(siblingParent, "CaretCam-Previews-" + CACHE_PROBE_ID);
 	if (roots.some((root) => isInsideRoot(siblingProbe, root))) {
 		const fallback = fallbackPreviewParent(roots);
 		if (fallback) parents.add(fallback);
@@ -61,10 +61,10 @@ export function previewDirectory(sessionData: string) {
 	const id = createHash("sha256").update(canonical(sessionData)).digest("hex");
 	const roots = forbiddenPreviewRoots();
 	const siblingParent = path.dirname(canonical(app.getPath("userData")));
-	const siblingDirectory = path.join(siblingParent, "Recordly-Previews-" + id);
+	const siblingDirectory = path.join(siblingParent, "CaretCam-Previews-" + id);
 	if (!roots.some((root) => isInsideRoot(siblingDirectory, root))) return siblingDirectory;
 	const fallback = fallbackPreviewParent(roots);
-	if (fallback) return path.join(fallback, "Recordly-Previews-" + id);
+	if (fallback) return path.join(fallback, "CaretCam-Previews-" + id);
 	throw new Error("No isolated preview directory");
 }
 
@@ -133,7 +133,7 @@ export async function clearLegacySessions(current: string) {
 	if (pending) throw new Error("Legacy preview cleanup pending");
 }
 
-// Clean only Recordly generations in a reserved session.
+// Clean only CaretCam generations in a reserved session.
 // Never descend through links or remove other files in the legacy folder.
 export async function clearLegacyPreviews(sessionData: string, signal?: AbortSignal) {
 	const directory = path.join(sessionData, "preview-proxies");

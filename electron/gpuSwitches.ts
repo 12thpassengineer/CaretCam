@@ -5,7 +5,7 @@ export interface GpuSwitches {
 	/**
 	 * Chromium 137+ no longer falls back to SwiftShader for WebGL on its own.
 	 * Without this, a lost or refused GPU context leaves the preview and both
-	 * export compositors with no renderer at all. Recordly only renders its own
+	 * export compositors with no renderer at all. CaretCam only renders its own
 	 * content, so the "unsafe" (untrusted-web) concern does not apply.
 	 */
 	enableSoftwareWebGl?: boolean;
@@ -13,10 +13,17 @@ export interface GpuSwitches {
 	 * After a GPU reset Chromium refuses new WebGL contexts for the offending
 	 * origin until restart, so a single driver hiccup makes every later preview
 	 * and export fail instantly with "does not support WebGL". That guard
-	 * protects the browser from hostile pages; Recordly only renders its own UI.
+	 * protects the browser from hostile pages; CaretCam only renders its own UI.
 	 */
 	allowWebGlAfterGpuReset: boolean;
+	/**
+	 * Laptops with two graphics chips start apps on the integrated one, which then
+	 * also draws and encodes every export. This moves both to the dedicated card.
+	 * Chromium ignores it on computers with a single graphics chip.
+	 */
+	preferDedicatedGpu?: boolean;
 }
+
 
 // Let Chromium select its supported ANGLE/GL implementation by default. Forcing
 // native EGL on X11 can make the GPU process exit before preview or export starts.
@@ -43,6 +50,7 @@ export function getGpuBlocklistOverrideSwitches(env: NodeJS.ProcessEnv = process
 export function getGpuSwitches(
 	platform: NodeJS.Platform,
 	env: NodeJS.ProcessEnv = process.env,
+	useDedicatedGpu = true,
 ): GpuSwitches {
 	if (platform === "darwin") {
 		return {
@@ -58,7 +66,11 @@ export function getGpuSwitches(
 	if (platform === "win32") {
 		// Let Chromium prefer D3D11 when available and honor driver workarounds
 		// when selecting a fallback. An explicit D3D11 request bypasses that choice.
-		return { enableSoftwareWebGl: true, allowWebGlAfterGpuReset: true };
+		return {
+			enableSoftwareWebGl: true,
+			allowWebGlAfterGpuReset: true,
+			preferDedicatedGpu: useDedicatedGpu,
+		};
 	}
 
 	if (platform === "linux") {

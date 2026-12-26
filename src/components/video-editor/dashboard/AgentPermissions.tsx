@@ -121,7 +121,7 @@ export function AgentPermissions({
 					{selected.has("read")
 						? "Applies to your entire library. Agents can see project frames."
 						: "Existing projects stay private."}{" "}
-					{selected.has("share") && "Uploads require your approval in Recordly."}
+					{selected.has("share") && "Uploads require your approval in CaretCam."}
 				</p>
 			)}
 		</div>

@@ -16,6 +16,7 @@ import {
 } from "../state";
 import type {
 	CursorInteractionType,
+	HookKeyboardEvent,
 	HookMouseEvent,
 	UiohookLike,
 	UiohookModuleNamespace,
@@ -35,6 +36,7 @@ import {
 	pushCursorSample,
 	releaseWaylandButton,
 } from "./telemetry";
+import { recordTypingKey, resetTypingCapture } from "./typing";
 
 const nodeRequire = createRequire(import.meta.url);
 
@@ -383,8 +385,14 @@ export async function startInteractionCapture() {
 			});
 		};
 
+		// Only Windows can report where the text caret is.
+		const capturesTyping = process.platform === "win32";
+		const onKeyDown = (event: HookKeyboardEvent) => recordTypingKey(event);
+		resetTypingCapture();
+
 		hook.on("mousedown", onMouseDown);
 		hook.on("mouseup", onMouseUp);
+		if (capturesTyping) hook.on("keydown", onKeyDown);
 		if (process.platform === "linux") {
 			hook.on("mousemove", onMouseMove);
 		}
@@ -394,12 +402,14 @@ export async function startInteractionCapture() {
 				if (typeof hook.off === "function") {
 					hook.off("mousedown", onMouseDown);
 					hook.off("mouseup", onMouseUp);
+					if (capturesTyping) hook.off("keydown", onKeyDown);
 					if (process.platform === "linux") {
 						hook.off("mousemove", onMouseMove);
 					}
 				} else if (typeof hook.removeListener === "function") {
 					hook.removeListener("mousedown", onMouseDown);
 					hook.removeListener("mouseup", onMouseUp);
+					if (capturesTyping) hook.removeListener("keydown", onKeyDown);
 					if (process.platform === "linux") {
 						hook.removeListener("mousemove", onMouseMove);
 					}

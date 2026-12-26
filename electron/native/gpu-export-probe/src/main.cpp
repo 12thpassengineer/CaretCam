@@ -39,6 +39,12 @@
 
 using Microsoft::WRL::ComPtr;
 
+extern "C" {
+// Ask hybrid laptops for the dedicated graphics card.
+__declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
+__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
+
 namespace {
 
 struct Options {

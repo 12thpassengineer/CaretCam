@@ -110,7 +110,7 @@ prod(freePlanTitle, async ({ page }) => {
 		account.getByLabel("Cloud usage", { exact: true }).getByText("2 cloud recordings"),
 	).toBeVisible();
 	await card.getByRole("button", { name: "Upgrade", exact: true }).click();
-	const pricing = page.getByRole("dialog", { name: "Recordly Cloud", exact: true });
+	const pricing = page.getByRole("dialog", { name: "CaretCam Cloud", exact: true });
 	await expect(pricing).toBeVisible();
 	await expect(page.locator("html")).not.toHaveAttribute("data-billing-action");
 	await pricing.getByRole("button", { name: "Close", exact: true }).click();
@@ -147,7 +147,7 @@ for (const mode of ["paid", "ending"] as const) {
 		await card.getByRole("button", { name: "Manage subscription", exact: true }).click();
 		await expect(page.locator("html")).toHaveAttribute("data-billing-action", "portal");
 		await expect(
-			page.getByRole("dialog", { name: "Recordly Cloud", exact: true }),
+			page.getByRole("dialog", { name: "CaretCam Cloud", exact: true }),
 		).not.toBeVisible();
 		await account.screenshot({
 			path: test.info().outputPath(`account-plan-${mode}.png`),

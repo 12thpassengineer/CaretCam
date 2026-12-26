@@ -5,7 +5,7 @@ import type { CheckpointRequest } from "../src/shared/editorAgent";
 import { type CheckpointMedia, checkpoint, checkpointFolder } from "./agentCheckpoints";
 import { getProjectBackupPath, queueProjectWrite } from "./ipc/project/atomicSave";
 
-// Only Recordly renames move this private sidecar. A filesystem
+// Only CaretCam renames move this private sidecar. A filesystem
 // copy can keep the document ID but must never inherit its restore targets.
 export async function checkpointScopePath(file: string) {
 	return (await getProjectBackupPath(file)) + ".checkpoint-id";

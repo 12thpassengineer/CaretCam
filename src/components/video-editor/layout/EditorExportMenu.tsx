@@ -13,6 +13,7 @@ import { useShortcuts } from "@/contexts/ShortcutsContext";
 import { captureProjectThumbnailCanvas } from "@/lib/projectThumbnailCanvas";
 import { matchesShortcut, OPEN_EXPORT_MENU_SHORTCUT } from "@/lib/shortcuts";
 import { uiSpring } from "@/lib/uiSpring";
+import { hostedServicesEnabled } from "@/shared/hostedServices";
 import { CloudShareButton } from "../cloud/CloudShareButton";
 import { getProjectShare, isProjectShareStale } from "../cloud/projectShareLinks";
 import { ExportSettingsMenu } from "../ExportSettingsMenu";
@@ -359,7 +360,7 @@ export function EditorExportMenu(props: Props) {
 										}}
 									>
 										<SlidingTagList className="flex gap-2">
-											<Tag
+											{hostedServicesEnabled && <Tag
 												id="link"
 												textValue={shareLinkLabel}
 												isDisabled={isExporting || shareBusy}
@@ -377,7 +378,7 @@ export function EditorExportMenu(props: Props) {
 														{shareLinkLabel}
 													</>
 												)}
-											</Tag>
+											</Tag>}
 											<Tag
 												id="local"
 												textValue={saveToDeviceLabel}

@@ -12,7 +12,7 @@ const ZIP_MAGIC = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
  * Add the portable marker to a finished Windows ZIP only.
  * The NSIS installer is a separate file and is left unchanged, so an
  * installed copy does not start keeping its data beside Program Files.
- * electron-builder stores Recordly.exe at the archive root. Older ZIPs
+ * electron-builder stores CaretCam.exe at the archive root. Older ZIPs
  * stored it under win-unpacked, so the folder is detected from the archive.
  */
 export async function addPortableMarkerToZip(zipPath, options = {}) {
@@ -30,7 +30,7 @@ export async function addPortableMarkerToZip(zipPath, options = {}) {
 	}
 	await access(source);
 	const marker = (await readFile(source)).toString("utf8");
-	const exeName = options.executableName ?? "Recordly.exe";
+	const exeName = options.executableName ?? "CaretCam.exe";
 	const script = `
 import sys, zipfile
 zip_path, exe_name, marker_name, marker = sys.argv[1:]
@@ -87,7 +87,7 @@ with zipfile.ZipFile(zip_path) as archive:
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
 	const zipPath = process.argv[2];
 	if (!zipPath) {
-		console.error("Usage: node scripts/windows-portable-marker.mjs <Recordly-windows-x64.zip>");
+		console.error("Usage: node scripts/windows-portable-marker.mjs <CaretCam-windows-x64.zip>");
 		process.exit(1);
 	}
 	const entry = await addPortableMarkerToZip(path.resolve(zipPath));

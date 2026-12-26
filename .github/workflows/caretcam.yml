@@ -1,0 +1,164 @@
+name: CaretCam
+
+# Checks every change and builds the Windows app. A version tag also publishes it.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caretcam-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Types, lint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - id: install
+        run: npm ci --ignore-scripts
+      - name: Types
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx tsc --noEmit
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+      - name: FFmpeg for the tests
+        id: ffmpeg
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node scripts/install-ffmpeg-static.mjs
+      - name: Tests
+        if: ${{ !cancelled() && steps.ffmpeg.outcome == 'success' }}
+        run: npm test
+      - name: Formatting (advisory)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        continue-on-error: true
+        run: npm run format:check
+      - name: Translations (advisory)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        continue-on-error: true
+        run: npm run i18n:check
+
+  caret:
+    name: Text cursor helper on real windows
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the helper
+        run: node scripts/build-cursor-monitor.mjs
+      - name: Type into real windows
+        shell: pwsh
+        run: ./scripts/test-caret-helper.ps1
+
+  windows:
+    name: Windows app
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      RECORDLY_RELEASE_PROFILE: agpl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Set up the FFmpeg compiler
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            make
+            diffutils
+            perl
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-pkgconf
+      - name: Build FFmpeg from pinned source
+        env:
+          RECORDLY_MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: npm run build:ffmpeg-source
+      - run: npx electron-builder install-app-deps
+      - name: Build the app
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm run build:platform-native-helpers
+          npx tsc
+          npx vite build
+          npm run normalize:electron-main-cjs
+          npm run smoke:electron-main-cjs
+          npx electron-builder --config electron-builder.release.cjs --win dir nsis zip --x64 --publish never
+          node scripts/windows-portable-marker.mjs release/CaretCam-windows-x64.zip
+      - name: Check the packed app
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:RECORDLY_RELEASE_DIR = 'release/zip-smoke'
+          New-Item -ItemType Directory -Path $env:RECORDLY_RELEASE_DIR -Force | Out-Null
+          tar -xf release/CaretCam-windows-x64.zip -C $env:RECORDLY_RELEASE_DIR
+          npm run smoke:packaged-binaries
+          $wrapper = 'release/zip-smoke/resources/app.asar.unpacked/electron/native/nvidia-cuda-compositor/run-mp4-pipeline.mjs'
+          if (-not (Test-Path $wrapper)) { throw 'The NVIDIA export wrapper is missing from the app' }
+      - name: Archive the FFmpeg source that belongs to this build
+        run: tar -a -cf release/CaretCam-windows-x64-ffmpeg-source.zip -C node_modules/ffmpeg-static ffmpeg.exe.sources
+      - run: npm run checksums:release -- SHA256SUMS-windows.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CaretCam-Windows
+          path: |
+            release/*.exe
+            release/*.blockmap
+            release/latest*.yml
+            release/CaretCam-windows-x64.zip
+            release/*-ffmpeg-source.zip
+            release/SHA256SUMS*.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [checks, caret, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: CaretCam-Windows
+          path: release
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "$GITHUB_REF_NAME" = "v$version" || { echo "Tag and package.json disagree"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "CaretCam $version" --notes-file docs/caretcam-release-notes.md

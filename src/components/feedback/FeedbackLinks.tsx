@@ -1,7 +1,7 @@
 import { toast } from "@/components/ui/toast";
 
-const RECORDLY_GITHUB_URL = "https://github.com/webadderallorg/Recordly";
-export const RECORDLY_ISSUES_URL = `${RECORDLY_GITHUB_URL}/issues`;
+export const SOURCE_CODE_URL = "https://github.com/12thpassengineer/CaretCam";
+export const RECORDLY_ISSUES_URL = `${SOURCE_CODE_URL}/issues`;
 export const RECORDLY_DISCORD_URL = "https://discord.gg/sdv2FBVNgE";
 
 export function DiscordIcon(props: React.SVGProps<SVGSVGElement>) {

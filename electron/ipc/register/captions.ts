@@ -141,13 +141,13 @@ export function registerCaptionHandlers(onEditorOpen?: (sender: Electron.WebCont
 			// The HUD may finish loading while the native picker is still open.
 			if (includeProjects) onEditorOpen?.(e.sender);
 			const result = await dialog.showOpenDialog({
-				title: includeProjects ? "Import Media or Recordly Project" : "Select Video File",
+				title: includeProjects ? "Import Media or CaretCam Project" : "Select Video File",
 				defaultPath: await getDirectoryForDialog(await getRecordingsDirPath()),
 				filters: [
 					...(includeProjects
 						? [
 								{
-									name: "Media or Recordly Projects",
+									name: "Media or CaretCam Projects",
 									extensions: [
 										...VIDEO_FILE_EXTENSIONS,
 										...PROJECT_FILE_EXTENSIONS,
@@ -159,7 +159,7 @@ export function registerCaptionHandlers(onEditorOpen?: (sender: Electron.WebCont
 					...(includeProjects
 						? [
 								{
-									name: "Recordly Projects",
+									name: "CaretCam Projects",
 									extensions: PROJECT_FILE_EXTENSIONS,
 								},
 							]

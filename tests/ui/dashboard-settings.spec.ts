@@ -44,7 +44,7 @@ test("other display dimming can be turned off and remembers its intensity", asyn
 	});
 	const openRecordingSettings = async () => {
 		const home = await openDashboard(page);
-		await home.getByRole("button", { name: "Recordly account" }).click();
+		await home.getByRole("button", { name: "CaretCam account" }).click();
 		await page
 			.getByRole("dialog", { name: "Account menu", exact: true })
 			.getByRole("button", { name: "Settings", exact: true })
@@ -90,7 +90,7 @@ for (const fails of [false, true]) {
 		);
 		const openRecordingSettings = async () => {
 			const home = await openDashboard(page);
-			await home.getByRole("button", { name: "Recordly account" }).click();
+			await home.getByRole("button", { name: "CaretCam account" }).click();
 			await page
 				.getByRole("dialog", { name: "Account menu", exact: true })
 				.getByRole("button", { name: "Settings", exact: true })
@@ -320,7 +320,7 @@ for (const failure of ["result", "error", "non-error"] as const) {
 			failure,
 		);
 		const home = await openDashboard(page);
-		await home.getByRole("button", { name: "Recordly account" }).click();
+		await home.getByRole("button", { name: "CaretCam account" }).click();
 		await page
 			.getByRole("dialog", { name: "Account menu", exact: true })
 			.getByRole("button", { name: "Settings", exact: true })
@@ -367,7 +367,7 @@ test("Settings uses compact themes and keyboard tabs, and persists appearance", 
 	test.setTimeout(90_000);
 	await installSettingsBridge(page);
 	const home = await openDashboard(page);
-	await home.getByRole("button", { name: "Recordly account" }).click();
+	await home.getByRole("button", { name: "CaretCam account" }).click();
 	await page
 		.getByRole("dialog", { name: "Account menu", exact: true })
 		.getByRole("button", { name: "Settings", exact: true })
@@ -397,7 +397,7 @@ test("Settings uses compact themes and keyboard tabs, and persists appearance", 
 	});
 	await page.reload();
 	await page.getByRole("button", { name: "Home", exact: true }).click();
-	await home.getByRole("button", { name: "Recordly account" }).click();
+	await home.getByRole("button", { name: "CaretCam account" }).click();
 	await page
 		.getByRole("dialog", { name: "Account menu", exact: true })
 		.getByRole("button", { name: "Settings", exact: true })
@@ -408,7 +408,7 @@ test("Settings uses compact themes and keyboard tabs, and persists appearance", 
 test("library header account panel edits profile and opens Settings", async ({ page }) => {
 	await installSettingsBridge(page);
 	const home = await openDashboard(page);
-	const trigger = home.getByRole("button", { name: "Recordly account" });
+	const trigger = home.getByRole("button", { name: "CaretCam account" });
 	await trigger.click();
 	const menu = page.getByRole("dialog", { name: "Account menu", exact: true });
 	await expect(menu.getByText("Test User", { exact: true })).toBeVisible();
@@ -447,14 +447,14 @@ test("library header account panel edits profile and opens Settings", async ({ p
 productionTest("account logout clears the session", async ({ page }) => {
 	await installSettingsBridge(page);
 	const home = await openDashboard(page);
-	await home.getByRole("button", { name: "Recordly account" }).click();
+	await home.getByRole("button", { name: "CaretCam account" }).click();
 	const menu = page.getByRole("dialog", { name: "Account menu", exact: true });
 	const logout = page.waitForRequest((request) => request.url().includes("/auth/v1/logout"));
 	await menu.getByRole("button", { name: "Log out" }).click();
 	await logout;
 	await expect(
 		page
-			.getByRole("dialog", { name: "Welcome to Recordly" })
+			.getByRole("dialog", { name: "Welcome to CaretCam" })
 			.getByRole("button", { name: "Email me a code", exact: true }),
 	).toBeVisible();
 	await expect(menu).not.toBeVisible();
@@ -549,7 +549,7 @@ productionTest(accountPopupTitle, async ({ page }) => {
 	await expect(add).toBeFocused();
 	await page.getByRole("button", { name: "Home", exact: true }).click();
 	const home = page.getByRole("dialog", { name: "Projects dashboard", exact: true });
-	await home.getByRole("button", { name: "Recordly account", exact: true }).click();
+	await home.getByRole("button", { name: "CaretCam account", exact: true }).click();
 	const menu = page.getByRole("dialog", { name: "Account menu", exact: true });
 	await expect(menu.getByRole("button", { name: "Settings", exact: true })).toBeVisible();
 	await menu.getByRole("button", { name: "Feedback", exact: true }).click();
@@ -757,7 +757,7 @@ test("MCP access follows the selected client and available capabilities", async 
 		});
 	});
 	const home = await openDashboard(page);
-	await home.getByRole("button", { name: "Recordly account" }).click();
+	await home.getByRole("button", { name: "CaretCam account" }).click();
 	await page
 		.getByRole("dialog", { name: "Account menu" })
 		.getByRole("button", { name: "Settings", exact: true })

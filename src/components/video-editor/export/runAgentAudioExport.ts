@@ -101,7 +101,7 @@ export async function runAgentAudioExport(
 		session.markExportAsSaving();
 		const result = await window.electronAPI.finalizeExportedVideo({
 			tempPath,
-			fileName: "Recordly." + format,
+			fileName: "CaretCam." + format,
 			outputPath,
 		});
 		if (!result.success || result.path !== outputPath) throw new Error("Failed to save audio.");

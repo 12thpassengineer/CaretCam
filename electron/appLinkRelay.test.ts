@@ -122,12 +122,12 @@ it("rejects requests without the token or from a browser page", async () => {
 	const record = JSON.parse(await fs.readFile(path.join(directory, "recordly.401.json"), "utf8"));
 
 	expect(await post(record.port, {})).toBe(404);
-	expect(await post(record.port, { "X-Recordly-Token": "f".repeat(32) })).toBe(404);
+	expect(await post(record.port, { "X-CaretCam-Token": "f".repeat(32) })).toBe(404);
 	expect(
-		await post(record.port, { "X-Recordly-Token": record.token, Origin: "https://evil.test" }),
+		await post(record.port, { "X-CaretCam-Token": record.token, Origin: "https://evil.test" }),
 	).toBe(404);
 	expect(onActivate).not.toHaveBeenCalled();
-	expect(await post(record.port, { "X-Recordly-Token": record.token })).toBe(204);
+	expect(await post(record.port, { "X-CaretCam-Token": record.token })).toBe(204);
 	expect(onActivate).toHaveBeenCalledOnce();
 });
 

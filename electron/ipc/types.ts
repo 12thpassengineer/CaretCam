@@ -138,7 +138,8 @@ export type CursorInteractionType =
 	| "right-click"
 	| "middle-click"
 	| "mouseup"
-	| "manual-zoom";
+	| "manual-zoom"
+	| "typing";
 
 export interface CursorTelemetryPoint {
 	timeMs: number;
@@ -168,7 +169,15 @@ export type NativeMacWindowSource = {
 	ownerPid?: number;
 };
 
-export type HookEventName = "mousedown" | "mouseup" | "mousemove";
+export type HookEventName = "mousedown" | "mouseup" | "mousemove" | "keydown";
+
+export type HookKeyboardEvent = {
+	keycode?: number;
+	altKey?: boolean;
+	ctrlKey?: boolean;
+	metaKey?: boolean;
+	shiftKey?: boolean;
+};
 
 export type HookMouseEvent = {
 	button?: number;
@@ -187,7 +196,7 @@ export type HookMouseEvent = {
 	};
 };
 
-export type HookEventListener = (event: HookMouseEvent) => void;
+export type HookEventListener = (event: HookMouseEvent & HookKeyboardEvent) => void;
 
 export type UiohookLike = {
 	on: (eventName: HookEventName, listener: HookEventListener) => void;

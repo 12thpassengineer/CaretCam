@@ -67,7 +67,15 @@ describe("getGpuSwitches", () => {
 		expect(getGpuSwitches("win32", {})).toEqual({
 			enableSoftwareWebGl: true,
 			allowWebGlAfterGpuReset: true,
+			preferDedicatedGpu: true,
 		});
+	});
+
+	it("uses the dedicated graphics card on Windows unless the user turned it off", () => {
+		expect(getGpuSwitches("win32", {}, true).preferDedicatedGpu).toBe(true);
+		expect(getGpuSwitches("win32", {}, false).preferDedicatedGpu).toBe(false);
+		expect(getGpuSwitches("darwin", {}, true).preferDedicatedGpu).toBeUndefined();
+		expect(getGpuSwitches("linux", {}, true).preferDedicatedGpu).toBeUndefined();
 	});
 
 	it("keeps WebGL available after a GPU reset on every platform", () => {

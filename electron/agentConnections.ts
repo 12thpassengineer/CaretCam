@@ -21,8 +21,8 @@ import { getProjectsDir } from "./ipc/project/manager";
 
 type Grant = { hash: string; scope: Scope; connection: Connection; sealed?: string };
 type Grants = Partial<Record<AgentClient, Grant>>;
-const start = "# Recordly managed MCP begin",
-	end = "# Recordly managed MCP end";
+const start = "# CaretCam managed MCP begin",
+	end = "# CaretCam managed MCP end";
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const execute = promisify(execFile);
 function canSeal() {
@@ -219,7 +219,7 @@ export function agentConnections(
 	listen: () => Promise<void>,
 	onGrantsChanged?: () => void,
 ) {
-	const media = path.join(app.getPath("videos"), "Recordly-Media");
+	const media = path.join(app.getPath("videos"), "CaretCam-Media");
 	const socketPath =
 		process.platform === "win32"
 			? "\\\\.\\pipe\\recordly-mcp-" + hash(dir).slice(0, 16)
@@ -306,7 +306,7 @@ export function agentConnections(
 	}
 
 	async function status(extra: Partial<AgentStatus> = {}): Promise<AgentStatus> {
-		// A grant can outlive a client reset, migration, or a moved Recordly installation.
+		// A grant can outlive a client reset, migration, or a moved CaretCam installation.
 		const clients = Object.keys(grants) as AgentClient[];
 		const checks = await Promise.all(
 			clients.map(async (client) => {
@@ -565,7 +565,7 @@ export function agentConnections(
 				error:
 					e instanceof ConfigConflict
 						? e.message
-						: "Could not update or test MCP. Check file access and the Recordly runtime.",
+						: "Could not update or test MCP. Check file access and the CaretCam runtime.",
 			});
 		} finally {
 			changing = false;

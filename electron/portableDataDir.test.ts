@@ -32,7 +32,7 @@ describe("portable data directory (#1469)", () => {
 			resolvePortableDataDir({
 				platform: "win32",
 				packaged: true,
-				executablePath: path.join(root, "Recordly.exe"),
+				executablePath: path.join(root, "CaretCam.exe"),
 				devServer: true,
 			}),
 		).toBeNull();
@@ -40,7 +40,7 @@ describe("portable data directory (#1469)", () => {
 			resolvePortableDataDir({
 				platform: "darwin",
 				packaged: true,
-				portableExecutableDir: path.join(root, "Recordly"),
+				portableExecutableDir: path.join(root, "CaretCam"),
 			}),
 		).toBeNull();
 		expect(
@@ -48,14 +48,14 @@ describe("portable data directory (#1469)", () => {
 				platform: "win32",
 				packaged: true,
 				windowsStore: true,
-				portableExecutableDir: path.join(root, "Recordly"),
+				portableExecutableDir: path.join(root, "CaretCam"),
 			}),
 		).toBeNull();
 		expect(
 			resolvePortableDataDir({
 				platform: "win32",
 				packaged: false,
-				portableExecutableDir: path.join(root, "Recordly"),
+				portableExecutableDir: path.join(root, "CaretCam"),
 			}),
 		).toBeNull();
 	});
@@ -79,9 +79,9 @@ describe("portable data directory (#1469)", () => {
 
 	it("treats an unpacked Windows ZIP the same way when the builder env var is absent", () => {
 		const root = workspace();
-		const unpacked = path.join(root, "Recordly");
+		const unpacked = path.join(root, "CaretCam");
 		mkdirSync(unpacked);
-		const executablePath = path.join(unpacked, "Recordly.exe");
+		const executablePath = path.join(unpacked, "CaretCam.exe");
 		writeFileSync(executablePath, "");
 		writeFileSync(path.join(unpacked, PORTABLE_MARKER_NAME), "");
 		expect(
@@ -95,7 +95,7 @@ describe("portable data directory (#1469)", () => {
 			resolvePortableDataDir({
 				platform: "win32",
 				packaged: true,
-				executablePath: path.join(root, "custom-install", "Recordly.exe"),
+				executablePath: path.join(root, "custom-install", "CaretCam.exe"),
 				markerExists: () => false,
 			}),
 		).toBeNull();
@@ -118,7 +118,7 @@ describe("portable data directory (#1469)", () => {
 		const programFiles = path.join(root, "Program Files");
 		const marked = path.join(programFiles, "RecordlyPortable");
 		mkdirSync(marked, { recursive: true });
-		const executablePath = path.join(marked, "Recordly.exe");
+		const executablePath = path.join(marked, "CaretCam.exe");
 		writeFileSync(executablePath, "");
 		writeFileSync(path.join(marked, PORTABLE_MARKER_NAME), "");
 		expect(
@@ -140,7 +140,7 @@ describe("portable data directory (#1469)", () => {
 			resolvePortableDataDir({
 				platform: "win32",
 				packaged: true,
-				executablePath: path.join(programFiles, "Recordly", "Recordly.exe"),
+				executablePath: path.join(programFiles, "CaretCam", "CaretCam.exe"),
 				markerExists: () => false,
 			}),
 		).toBeNull();

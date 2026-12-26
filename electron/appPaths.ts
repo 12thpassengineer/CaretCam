@@ -29,7 +29,7 @@ if (portableDir) {
 	app.setPath("logs", portable.logs);
 	app.setPath("crashDumps", portable.crashDumps);
 } else if (process.env.VITE_DEV_SERVER_URL) {
-	const devUserDataPath = path.join(app.getPath("appData"), "Recordly-dev");
+	const devUserDataPath = path.join(app.getPath("appData"), "CaretCam-dev");
 	mkdirSync(path.join(devUserDataPath, "session"), { recursive: true });
 	app.setPath("userData", devUserDataPath);
 	app.setPath("sessionData", path.join(devUserDataPath, "session"));
@@ -98,5 +98,5 @@ export const USER_DATA_PATH = app.getPath("userData");
 // Keep Store-created videos/projects outside package state, which is removed on
 // uninstall. A user's saved custom recording directory still takes precedence.
 export const RECORDINGS_DIR = process.windowsStore
-	? path.join(app.getPath("videos"), "Recordly")
+	? path.join(app.getPath("videos"), "CaretCam")
 	: path.join(USER_DATA_PATH, "recordings");

@@ -7,6 +7,7 @@ import {
 	DiscordIcon,
 	openExternalLink,
 	RECORDLY_DISCORD_URL,
+	RECORDLY_ISSUES_URL,
 } from "@/components/feedback/FeedbackLinks";
 import {
 	Dialog,
@@ -30,6 +31,7 @@ import {
 	submitFeedback,
 	validateAttachments,
 } from "@/lib/feedback/submitFeedback";
+import { hostedServicesEnabled } from "@/shared/hostedServices";
 
 import styles from "./FeedbackDialog.module.css";
 
@@ -39,21 +41,64 @@ const sentiments = [
 	{ value: "angry", emoji: "🙁", label: "Frowning" },
 ] as const;
 
-export function FeedbackDialog({
-	className,
-	showLabel = true,
-	onSignIn,
-	open: controlledOpen,
-	onOpenChange,
-	hideTrigger = false,
-}: {
+type FeedbackDialogProps = {
 	className?: string;
 	showLabel?: boolean;
 	onSignIn?: () => void;
 	open?: boolean;
 	onOpenChange?: (open: boolean) => void;
 	hideTrigger?: boolean;
-}) {
+};
+
+export function FeedbackDialog(props: FeedbackDialogProps) {
+	return hostedServicesEnabled ? (
+		<AccountFeedbackDialog {...props} />
+	) : (
+		<PublicFeedbackLink {...props} />
+	);
+}
+
+/** Without a support service, feedback goes to the public issue list. */
+function PublicFeedbackLink({
+	className,
+	showLabel = true,
+	open = false,
+	onOpenChange,
+	hideTrigger = false,
+}: FeedbackDialogProps) {
+	const { t } = useI18n();
+	const label = t("common.feedback.trigger", "Feedback");
+	const openIssues = () => void openExternalLink(RECORDLY_ISSUES_URL, RECORDLY_ISSUES_URL);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a menu opens the link once per request.
+	useEffect(() => {
+		if (!open) return;
+		openIssues();
+		onOpenChange?.(false);
+	}, [open]);
+	if (hideTrigger) return null;
+	return (
+		<Button
+			variant="ghost"
+			size="sm"
+			isIconOnly={!showLabel}
+			aria-label={label}
+			className={className}
+			onPress={openIssues}
+		>
+			<ChatWarning className="size-4" aria-hidden="true" />
+			{showLabel && label}
+		</Button>
+	);
+}
+
+function AccountFeedbackDialog({
+	className,
+	showLabel = true,
+	onSignIn,
+	open: controlledOpen,
+	onOpenChange,
+	hideTrigger = false,
+}: FeedbackDialogProps) {
 	const auth = useRecordlyAuth();
 	const { t } = useI18n();
 	const [internalOpen, setInternalOpen] = useState(false);
@@ -162,12 +207,12 @@ export function FeedbackDialog({
 						<Description className={styles.sentDescription}>
 							{t(
 								"common.feedback.sentDescription",
-								"Your ticket has been logged for Recordly.",
+								"Your ticket has been logged for CaretCam.",
 							)}
 							{sent.replyEmail
 								? ` ${t(
 										"common.feedback.replyConfirmation",
-										"Recordly support can reply to your account email.",
+										"CaretCam support can reply to your account email.",
 									)}`
 								: sent.allowReply &&
 									` ${t("common.feedback.replyUnavailable", "Your email couldn't be shared.")}`}

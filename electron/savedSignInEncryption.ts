@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { savedSignInKeychain } from "./savedSignInKeychain";
 
-const MAGIC = Buffer.from("Recordly-Saved-Sign-In\0");
+const MAGIC = Buffer.from("CaretCam-Saved-Sign-In\0");
 const KEY_BYTES = 32;
 const NONCE_BYTES = 12;
 const TAG_BYTES = 16;

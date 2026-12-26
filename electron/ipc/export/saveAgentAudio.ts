@@ -18,7 +18,7 @@ export async function saveAgentAudio(wav: string, destination: string, reservati
 		path.extname(wav) !== ".wav" ||
 		!(await lstat(wav)).isFile() ||
 		path.dirname(destination) !== downloads ||
-		!/^Recordly-[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\.(wav|m4a)$/.test(
+		!/^CaretCam-[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\.(wav|m4a)$/.test(
 			path.basename(destination),
 		)
 	) {

@@ -240,6 +240,7 @@ export function EditorShell(props: Props) {
 		zoomRegions: timeline.zoomRegions,
 		cursorTelemetry: editing.cursor.normalizedCursorTelemetry,
 		recordingZoomMarkers: editing.cursor.recordingZoomMarkers,
+		typingMarkers: editing.cursor.typingMarkers,
 		cursorTelemetrySourcePath: timeline.cursorTelemetrySourcePath,
 		motion: appearance,
 		onZoomSuggested: editing.zoomCommands.handleZoomSuggested,
@@ -691,6 +692,7 @@ export function EditorShell(props: Props) {
 								videoSourcePath={project.videoSourcePath}
 								cursorTelemetrySourcePath={timeline.cursorTelemetrySourcePath}
 								normalizedCursorTelemetry={cursor.normalizedCursorTelemetry}
+								typingMarkers={cursor.typingMarkers}
 								currentTime={ui.currentTime}
 								handleSelectAnnotation={handleSelectAnnotation}
 								onDuplicateSelectedRegion={editing.duplicateSelectedRegion}

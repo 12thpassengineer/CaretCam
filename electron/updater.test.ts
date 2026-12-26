@@ -49,7 +49,7 @@ vi.mock("./packagedRelease", () => ({
 }));
 vi.mock("./releaseVersions", () => ({
 	findReleaseUpdateFeed: async (_platform: string, _arch: string, channel: string) => ({
-		url: "https://github.com/webadderallorg/Recordly/releases/download/v2.0.0/",
+		url: "https://github.com/12thpassengineer/CaretCam/releases/download/v2.0.0/",
 		channel,
 	}),
 }));
@@ -323,7 +323,7 @@ describe("background updates", () => {
 		native.emit("error", new Error("retry failed"));
 		expect(mocks.cancelMacUpdate).not.toHaveBeenCalled();
 	});
-	it("prepares Windows updates before asking Recordly to quit", async () => {
+	it("prepares Windows updates before asking CaretCam to quit", async () => {
 		Object.defineProperty(process, "platform", { value: "win32" });
 		const { updater, autoUpdater, send } = await setup(false);
 		autoUpdater.emit("update-available", { version: "1.5.0" });

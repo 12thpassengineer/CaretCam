@@ -741,6 +741,7 @@ interface Window {
 			success: boolean;
 			samples: CursorTelemetryPoint[];
 			recordingZoomMarkers?: Pick<CursorTelemetryPoint, "timeMs" | "cx" | "cy">[];
+			typingMarkers?: Pick<CursorTelemetryPoint, "timeMs" | "cx" | "cy">[];
 			message?: string;
 			error?: string;
 		}>;

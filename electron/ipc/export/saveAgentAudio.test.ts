@@ -20,8 +20,8 @@ it("saves managed PCM as WAV and playable AAC, and rejects collisions and invali
 	const downloads = await fs.mkdtemp(path.join(os.tmpdir(), "recordly-agent-audio-"));
 	vi.mocked(app.getPath).mockReturnValue(downloads);
 	const source = path.join(downloads, "render.wav");
-	const wav = path.join(downloads, "Recordly-" + randomUUID() + ".wav");
-	const m4a = path.join(downloads, "Recordly-" + randomUUID() + ".m4a");
+	const wav = path.join(downloads, "CaretCam-" + randomUUID() + ".wav");
+	const m4a = path.join(downloads, "CaretCam-" + randomUUID() + ".m4a");
 	const run = (args: string[]) =>
 		execFileSync(ffmpeg || "ffmpeg", ["-nostdin", "-v", "error", ...args]);
 	try {

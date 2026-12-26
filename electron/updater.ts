@@ -252,7 +252,7 @@ function applyExperimentalUpdatesPreference() {
 	);
 	autoUpdater.channel = channel;
 	autoUpdater.allowPrerelease = allowPrerelease;
-	// Changing channels enables downgrades inside electron-updater. Recordly never
+	// Changing channels enables downgrades inside electron-updater. CaretCam never
 	// needs that behaviour: opting out waits for the next stable version instead.
 	autoUpdater.allowDowngrade = allowDowngrade;
 	writeUpdaterLog(
@@ -749,7 +749,7 @@ export async function requestUpdateRestart(
 			preparing: true,
 			detail,
 		});
-		writeUpdaterLog(`Preparing Windows update ${version} while Recordly is running.`);
+		writeUpdaterLog(`Preparing Windows update ${version} while CaretCam is running.`);
 		preparedWindowsUpdate = await prepareWindowsUpdate(
 			installer,
 			path.dirname(process.execPath),

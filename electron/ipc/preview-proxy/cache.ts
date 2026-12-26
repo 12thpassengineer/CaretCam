@@ -46,7 +46,7 @@ export function sourceKey(source: string, profile: PreviewProxyProfile, stat: Bi
 
 type Entry = { scope?: symbol; size: number; used: number };
 
-/** The sessionData profile is exclusively reserved by this Recordly instance. */
+/** The sessionData profile is exclusively reserved by this CaretCam instance. */
 export class PreviewProxyCache {
 	private files = new Map<string, Entry>();
 	private generation = Date.now();

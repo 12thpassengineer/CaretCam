@@ -7,6 +7,7 @@ import {
 	buildManualRecordingZoomRegions,
 	type RecordingZoomMarker,
 } from "../timeline/recordingZoomMarkers";
+import type { TypingMarker } from "../timeline/typingCandidates";
 import { buildInteractionZoomSuggestions } from "../timeline/zoomSuggestionUtils";
 import type { ClipRegion, CursorTelemetryPoint, ZoomFocus, ZoomMode, ZoomRegion } from "../types";
 
@@ -21,6 +22,7 @@ interface Input {
 	cursorTelemetry: CursorTelemetryPoint[];
 	cursorTelemetrySourcePath: string | null;
 	recordingZoomMarkers: RecordingZoomMarker[];
+	typingMarkers?: TypingMarker[];
 	motion?: ZoomPresentationOptions;
 	onZoomSuggested: (span: Span, focus: ZoomFocus, mode?: ZoomMode) => string;
 }
@@ -57,11 +59,14 @@ export function applyAutomaticZooms(input: Input, onAdded?: (ids: string[]) => v
 	if (input.cursorTelemetry.length < 2) return false;
 	const result = buildInteractionZoomSuggestions({
 		cursorTelemetry: input.cursorTelemetry,
+		typingMarkers: input.typingMarkers,
 		clipRegions: input.clipRegions,
 		totalMs: input.totalMs,
 		motion: input.motion,
 	});
-	const ids = result.suggestions.map(({ focus, ...span }) => input.onZoomSuggested(span, focus));
+	const ids = result.suggestions.map(({ focus, mode, ...span }) =>
+		mode ? input.onZoomSuggested(span, focus, mode) : input.onZoomSuggested(span, focus),
+	);
 	if (ids.length) onAdded?.(ids);
 	return true;
 }

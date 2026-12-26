@@ -26,7 +26,7 @@ describe("preview proxy storage isolation", () => {
 		const root = await workspace();
 		const tempDir = path.join(root, "temp");
 		const appDataDir = path.join(root, "appData");
-		const portableDir = path.join(tempDir, "Recordly");
+		const portableDir = path.join(tempDir, "CaretCam");
 		const userDataDir = path.join(portableDir, "data");
 		const sessionDataDir = path.join(userDataDir, "session");
 		const appDir = path.join(root, "app");
@@ -41,9 +41,9 @@ describe("preview proxy storage isolation", () => {
 			["temp", tempDir],
 			["appData", appDataDir],
 			["cache", appDataDir],
-			["userCache", path.join(appDataDir, "Recordly")],
-			["userData", path.join(appDataDir, "Recordly")],
-			["sessionData", path.join(appDataDir, "Recordly")],
+			["userCache", path.join(appDataDir, "CaretCam")],
+			["userData", path.join(appDataDir, "CaretCam")],
+			["sessionData", path.join(appDataDir, "CaretCam")],
 		]);
 		const resolveAlias = (name: string) => (name === "cache" ? "appData" : name);
 		const setPath = vi.fn((name: string, target: string) => {
@@ -109,7 +109,7 @@ describe("preview proxy storage isolation", () => {
 		const root = await workspace();
 		const tempDir = path.join(root, "temp");
 		const appDataDir = path.join(tempDir, "appData");
-		const userDataDir = path.join(tempDir, "Recordly", "data");
+		const userDataDir = path.join(tempDir, "CaretCam", "data");
 		const sessionDataDir = path.join(userDataDir, "session");
 		const appDir = path.join(root, "app");
 		await Promise.all(
@@ -167,7 +167,7 @@ describe("preview proxy storage isolation", () => {
 		expect(isPreviewCacheFile(path.join(cacheDir, "clip.mp4"))).toBe(true);
 		expect(
 			isPreviewCacheFile(
-				path.join(appDataDir, `Recordly-Previews-${"a".repeat(64)}`, "clip.mp4"),
+				path.join(appDataDir, `CaretCam-Previews-${"a".repeat(64)}`, "clip.mp4"),
 			),
 		).toBe(false);
 	});

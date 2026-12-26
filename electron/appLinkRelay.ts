@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import { createServer, request as httpRequest, type Server } from "node:http";
 import path from "node:path";
 
-// Recordly allows several app instances, so on Windows/Linux a browser link such
+// CaretCam allows several app instances, so on Windows/Linux a browser link such
 // as `recordly://app/open` starts a brand-new process instead of reaching the
 // running one (macOS delivers `open-url` to the running app instead). Each
 // normal instance therefore exposes a tiny loopback endpoint that only brings
@@ -29,7 +29,7 @@ type InstanceRecord = {
 	focusedAt: number;
 };
 
-/** True for the data-free links that only ask Recordly to come forward. */
+/** True for the data-free links that only ask CaretCam to come forward. */
 export function isActivationLink(rawUrl: string, protocol: AppLinkProtocol): boolean {
 	if (typeof rawUrl !== "string" || rawUrl.length > 256) return false;
 	try {
@@ -230,7 +230,7 @@ export function createAppLinkRelay(options: {
 					port: target.port,
 					method: "POST",
 					path: "/v1/activate",
-					headers: { "X-Recordly-Token": target.token, "Content-Length": 0 },
+					headers: { "X-CaretCam-Token": target.token, "Content-Length": 0 },
 					timeout: REQUEST_TIMEOUT_MS,
 				},
 				(response) => {

@@ -67,14 +67,14 @@ export function prepareElectronDevRuntime(projectRoot: string): string | undefin
 		os.homedir(),
 		"Library",
 		"Caches",
-		"Recordly-dev",
+		"CaretCam-dev",
 		"electron",
 		`${version}-${process.arch}`,
 	);
 	return stageMacRuntime(path.resolve(path.dirname(executable), "../.."), destination);
 }
 
-/** Restore the launch metadata changed by earlier Recordly dev runs. */
+/** Restore the launch metadata changed by earlier CaretCam dev runs. */
 function restoreLaunchMetadata(executable: string): void {
 	const infoPlist = path.resolve(path.dirname(executable), "..", "Info.plist");
 	const current = spawnSync(

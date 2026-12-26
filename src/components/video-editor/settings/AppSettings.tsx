@@ -11,6 +11,7 @@ import { SettingsCategory, SettingsSections } from "@/components/video-editor/Se
 import { useI18n } from "@/contexts/I18nContext";
 import type { AppLocale } from "@/i18n/config";
 import { SUPPORTED_LOCALES } from "@/i18n/config";
+import { hostedServicesEnabled } from "@/shared/hostedServices";
 
 import { DeveloperMotionSettings, developerMotionSettingsKeys } from "./DeveloperMotionSettings";
 import { MotionPresetCards } from "./MotionPresetCards";
@@ -86,13 +87,19 @@ export function AppSettings(props: Props) {
 					? [
 							"general",
 							"shortcuts",
-							"account",
+							...(hostedServicesEnabled ? ["account" as const] : []),
 							"permissions",
 							"motion",
 							...(showUpdateChannel ? ["updates" as const] : []),
 							...(showDevMotionControls ? ["developer" as const] : []),
 						]
-					: ["general", "shortcuts", "account", "permissions", "motion"]
+					: [
+							"general",
+							"shortcuts",
+							...(hostedServicesEnabled ? ["account" as const] : []),
+							"permissions",
+							"motion",
+						]
 			}
 		>
 			<SettingsCategory category="account">
@@ -145,7 +152,7 @@ export function AppSettings(props: Props) {
 						descriptionInline
 						description={t(
 							"settings.appPreferences.languageDescription",
-							"Choose the language used throughout Recordly.",
+							"Choose the language used throughout CaretCam.",
 						)}
 					>
 						<HeroSelect.Trigger className="settings-language-trigger h-9 w-full text-sm">
@@ -214,7 +221,7 @@ export function AppSettings(props: Props) {
 							descriptionInline
 							description={tSettings(
 								"appPreferences.autoZoomDescription",
-								"Add zooms on new recordings. Turning this off won't remove existing zooms.",
+								"Add zooms to new recordings where you click or type. Turning this off won't remove existing zooms.",
 							)}
 						>
 							<Switch

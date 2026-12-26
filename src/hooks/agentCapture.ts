@@ -72,7 +72,7 @@ async function checkStart(request: Command, recorder: () => Recorder) {
 	const source = request.selected;
 	if (!source?.id || isBusy(recorder())) throw Error("Recorder busy or no source selected.");
 	if (!(await hasRequiredRecordingPermissions()))
-		throw Error("Enable Recordly recording permissions first.");
+		throw Error("Enable CaretCam recording permissions first.");
 	const platform = await window.electronAPI.getPlatform();
 	if ((request.microphone || request.webcam) && (platform === "darwin" || platform === "win32")) {
 		const permission = await window.electronAPI.getMediaPermissionStatus(request.webcam);
@@ -81,7 +81,7 @@ async function checkStart(request: Command, recorder: () => Recorder) {
 			(platform === "darwin" && request.microphone && permission.microphone !== "granted") ||
 			(request.webcam && permission.camera !== "granted")
 		)
-			throw Error("Enable requested input permissions in Recordly first.");
+			throw Error("Enable requested input permissions in CaretCam first.");
 	}
 	if (!matchesAgentSource(await window.electronAPI.getSelectedSource(), source))
 		throw Error("Selected target changed. List sources again.");

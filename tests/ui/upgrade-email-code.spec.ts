@@ -55,7 +55,7 @@ test("Upgrade resumes the selected Cloud plan after email code sign-in", async (
 	});
 	await page.goto("/?windowType=editor&startupView=home");
 	await page.getByRole("button", { name: "Upgrade", exact: true }).click();
-	const upgrade = page.getByRole("dialog", { name: "Upgrade Recordly", exact: true });
+	const upgrade = page.getByRole("dialog", { name: "Upgrade CaretCam", exact: true });
 	const cloud = upgrade.getByRole("region", { name: "Cloud", exact: true });
 	await cloud.getByText("Monthly", { exact: true }).click();
 	await cloud.getByRole("button", { name: "Sign in to upgrade", exact: true }).click();

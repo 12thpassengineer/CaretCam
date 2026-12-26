@@ -42,6 +42,7 @@ import type {
 	SpeedRegion,
 	TrimRegion,
 	ZoomFocus,
+	ZoomMode,
 	ZoomRegion,
 } from "../types";
 import { getClipSourceStartMs } from "../types";
@@ -59,6 +60,7 @@ import {
 	type TimelineMenuAction,
 	type TimelineMenuHistory,
 } from "./TimelineContextMenu";
+import type { TypingMarker } from "./typingCandidates";
 
 export interface TimelineEditorProps {
 	history?: TimelineMenuHistory;
@@ -70,9 +72,10 @@ export interface TimelineEditorProps {
 	onSeek?: (time: number) => void;
 	onHoverSeek?: (time: number | null) => void;
 	cursorTelemetry?: CursorTelemetryPoint[];
+	typingMarkers?: TypingMarker[];
 	zoomRegions: ZoomRegion[];
 	onZoomAdded: (span: Span) => void;
-	onZoomSuggested?: (span: Span, focus: ZoomFocus) => void;
+	onZoomSuggested?: (span: Span, focus: ZoomFocus, mode?: ZoomMode) => void;
 	onZoomSpanChange: (id: string, span: Span) => void;
 	onZoomDelete: (target: string | readonly string[]) => void;
 	onDuplicateSelectedRegion?: () => void;
@@ -160,6 +163,7 @@ const TimelineEditor = forwardRef<TimelineEditorHandle, TimelineEditorProps>(
 			onSeek,
 			onHoverSeek,
 			cursorTelemetry = [],
+			typingMarkers,
 			zoomRegions,
 			zoomPresentationOptions,
 			onZoomAdded,
@@ -404,6 +408,7 @@ const TimelineEditor = forwardRef<TimelineEditorHandle, TimelineEditorProps>(
 			onCopySelectedRegion,
 			onPasteCopiedRegion,
 			cursorTelemetry: autoZoomTelemetry,
+			typingMarkers: autoZoomSourceReady ? typingMarkers : undefined,
 			zoomPresentationOptions,
 			zoomRegions,
 			onZoomAdded,

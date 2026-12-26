@@ -71,7 +71,7 @@ async function openShareLink(page: Page) {
 	return publish;
 }
 
-const pricing = (page: Page) => page.getByRole("dialog", { name: "Recordly Cloud", exact: true });
+const pricing = (page: Page) => page.getByRole("dialog", { name: "CaretCam Cloud", exact: true });
 
 test("Dev hides the Upgrade promotions in the editor and Home headers", async ({ page }) => {
 	await openEditor(page, "free", 0);
@@ -87,7 +87,7 @@ test("Dev hides the Upgrade promotions in the editor and Home headers", async ({
 		.getByRole("banner")
 		.first();
 	await expect(
-		header.getByRole("button", { name: "Recordly account", exact: true }),
+		header.getByRole("button", { name: "CaretCam account", exact: true }),
 	).toBeVisible();
 	await expect(header.getByRole("button", releaseUpgrade)).toHaveCount(0);
 });
@@ -97,7 +97,7 @@ test("signed-out users can sign in to share without going through pricing", asyn
 	const publish = await openShareLink(page);
 	await publish.getByRole("button", { name: "Sign in to share", exact: true }).click();
 	await expect(
-		page.getByRole("dialog", { name: "Sign in to Recordly", exact: true }),
+		page.getByRole("dialog", { name: "Sign in to CaretCam", exact: true }),
 	).toBeVisible();
 	await expect(pricing(page)).toHaveCount(0);
 });
