@@ -5,6 +5,7 @@ vi.mock("../paths/binaries", () => ({
 	ensureNativeCursorMonitorBinary: vi.fn(),
 	getCursorMonitorExePath: vi.fn(),
 }));
+vi.mock("./typing", () => ({ handleCaretLine: () => false }));
 vi.mock("./interaction", () => ({ recordCursorMouseDown: vi.fn(), recordCursorMouseUp: vi.fn() }));
 
 import { currentCursorVisualType, setNativeCursorMonitorOutputBuffer } from "../state";

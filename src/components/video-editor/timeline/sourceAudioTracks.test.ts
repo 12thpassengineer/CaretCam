@@ -21,9 +21,9 @@ const labels = {
 describe("timeline source audio tracks", () => {
 	it("builds candidates for Windows and macOS sidecar containers", () => {
 		expect(buildSourceSidecarPathCandidates("C:\\CaretCam\\recording-1.mp4", "mic")).toEqual([
-			"C:/Recordly/recording-1.mic.wav",
-			"C:/Recordly/recording-1.mic.m4a",
-			"C:/Recordly/recording-1.mic.webm",
+			"C:/CaretCam/recording-1.mic.wav",
+			"C:/CaretCam/recording-1.mic.m4a",
+			"C:/CaretCam/recording-1.mic.webm",
 		]);
 	});
 

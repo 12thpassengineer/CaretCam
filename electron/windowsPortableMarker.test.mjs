@@ -75,7 +75,7 @@ describe("Windows ZIP portable marker", () => {
 	it("follows CaretCam.exe when an older archive keeps it under win-unpacked", async () => {
 		const root = await workspace();
 		const zip = path.join(root, "CaretCam-windows-x64.zip");
-		await createZip(zip, { "win-unpacked/Recordly.exe": "exe" });
+		await createZip(zip, { "win-unpacked/CaretCam.exe": "exe" });
 
 		const entry = await addPortableMarkerToZip(zip);
 

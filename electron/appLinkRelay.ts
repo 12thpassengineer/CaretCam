@@ -155,7 +155,7 @@ export function createAppLinkRelay(options: {
 					request.headers.host === `127.0.0.1:${address.port}` &&
 					// Browsers always send Origin on cross-site POSTs; the launcher never does.
 					!request.headers.origin &&
-					sameToken(request.headers["x-recordly-token"], token);
+					sameToken(request.headers["x-caretcam-token"], token);
 				response.writeHead(accepted ? 204 : 404, { "Cache-Control": "no-store" });
 				response.end();
 				if (accepted) onActivate();

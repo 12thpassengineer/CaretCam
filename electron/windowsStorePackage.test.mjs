@@ -73,7 +73,8 @@ describe("Microsoft Store packaging", () => {
 			);
 			expect(manifest).toContain('Id="CaretCam" Executable="app\\CaretCam.exe"');
 			expect(manifest).toContain('EntryPoint="Windows.FullTrustApplication"');
-			expect(manifest).toContain('<uap:Protocol Name="recordly">');
+			// recordly:// links stay with the official app.
+			expect(manifest).not.toContain('<uap:Protocol');
 			for (const capability of ["runFullTrust", "microphone", "webcam"]) {
 				expect(manifest).toContain(`Name="${capability}"`);
 			}

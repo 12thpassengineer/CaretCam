@@ -121,7 +121,7 @@ it("caches release metadata and only resolves tags the main process has listed",
 	await catalog.list();
 	expect(fetcher).toHaveBeenCalledOnce();
 	expect(catalog.installer("v1.4.0")).toBe(
-		"https://github.com/12thpassengineer/CaretCam/releases/download/v1.4.0/Recordly-arm64.dmg",
+		"https://github.com/12thpassengineer/CaretCam/releases/download/v1.4.0/CaretCam-arm64.dmg",
 	);
 	expect(catalog.installer("https://example.com")).toBeNull();
 	expect(catalog.installer("v9.0.0")).toBeNull();

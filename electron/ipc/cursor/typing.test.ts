@@ -110,7 +110,8 @@ describe("typing capture", () => {
 	});
 
 	it("asks only now and then during fast typing", () => {
-		for (let i = 0; i < 10; i++) recordTypingKey({ keycode: KEY_A }, START_MS + i * 20);
+		for (let at = 0; at < TYPING_SAMPLE_INTERVAL_MS; at += 20)
+			recordTypingKey({ keycode: KEY_A }, START_MS + at);
 		expect(write).toHaveBeenCalledTimes(1);
 		recordTypingKey({ keycode: KEY_A }, START_MS + TYPING_SAMPLE_INTERVAL_MS);
 		expect(write).toHaveBeenCalledTimes(2);

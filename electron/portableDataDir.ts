@@ -54,7 +54,7 @@ export function isExtractedWindowsApp(
 ) {
 	const folder = path.resolve(path.dirname(executablePath));
 	const base = path.basename(executablePath);
-	if (!/^recordly\.exe$/i.test(base)) return false;
+	if (!/^caretcam\.exe$/i.test(base)) return false;
 	return markerExists(path.join(folder, PORTABLE_MARKER_NAME));
 }
 
