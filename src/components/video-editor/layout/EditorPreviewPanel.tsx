@@ -39,6 +39,7 @@ import { useI18n as useUiLocale } from "@/contexts/I18nContext";
 import { useShortcuts } from "@/contexts/ShortcutsContext";
 import { bindingsEqual, CLEAR_ALL_ZOOMS_SHORTCUT, formatBinding } from "@/lib/shortcuts";
 import type { AspectRatio } from "@/utils/aspectRatioUtils";
+import { hostedServicesEnabled } from "@/shared/hostedServices";
 import { AutoMask } from "../annotations/AutoMask";
 import type { useVideoEditorAudio } from "../audio/useVideoEditorAudio";
 import type { CaptionEditTarget } from "../captionEditing";
@@ -284,6 +285,8 @@ export function EditorPreviewPanel(props: Props) {
 	const redactLabel = uiText("editing.redact", "Redact");
 	const canRedact =
 		import.meta.env.DEV ||
+		// Without plans there is nothing to unlock: the scan runs on this computer.
+		!hostedServicesEnabled ||
 		billing.status?.billing.plan === "pro" ||
 		billing.desktopLicense?.result?.state === "active";
 	const showRedactDialog =

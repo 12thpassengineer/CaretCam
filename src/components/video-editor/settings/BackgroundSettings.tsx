@@ -11,6 +11,7 @@ import {
 import { WallpaperGrid } from "@/components/video-editor/WallpaperGrid";
 import { springTiming } from "@/lib/uiSpring";
 import { WALLPAPER_UPLOAD_ACCEPT } from "@/lib/wallpaperUpload";
+import { hostedServicesEnabled } from "@/shared/hostedServices";
 import { type BackgroundTab, colorPalette, GRADIENTS } from "./backgroundPresets";
 import { CommonsWallpaperCredit } from "./CommonsWallpaperCredit";
 import type { SettingsPanelProps } from "./settingsPanelProps";
@@ -120,7 +121,7 @@ export function BackgroundSettings({ background, wallpaperAccess, accountId }: P
 						{ value: "colors", label: t("capture.colors") },
 						{ value: "web", label: tSettings("background.web", "Web") },
 					] as const
-				).map((option) => (
+				).filter(({ value }) => value !== "web" || hostedServicesEnabled).map((option) => (
 					<ChoiceItem
 						key={option.value}
 						value={option.value}
