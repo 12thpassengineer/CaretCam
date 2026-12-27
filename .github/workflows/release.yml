@@ -1,8 +1,7 @@
 name: Publish Release
 
+# Recordly's own release process. CaretCam releases come from caretcam.yml.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag_name:

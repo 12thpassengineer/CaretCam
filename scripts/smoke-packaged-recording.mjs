@@ -3,7 +3,7 @@
 // Usage: node scripts/smoke-packaged-recording.mjs <CaretCam.exe> <folder for pictures and videos>
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdir, mkdtemp, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium, expect } from "@playwright/test";
@@ -20,6 +20,7 @@ await writeFile(
 const step = (text) => console.log(`[use-app] ${text}`);
 
 async function launch() {
+	await rm(path.join(profile, "DevToolsActivePort"), { force: true });
 	const app = spawn(
 		executable,
 		[
@@ -64,6 +65,11 @@ async function screenshot(page, name) {
 	await page
 		.screenshot({ path: path.join(outputFolder, `${name}.png`), timeout: 15_000 })
 		.catch((error) => step(`No picture of ${name}: ${error.message.split("\n")[0]}`));
+}
+
+async function expectCloseEndsApp({ app }, close) {
+	await close().catch(() => undefined);
+	await expect.poll(() => app.exitCode, { timeout: 30_000 }).not.toBe(null);
 }
 
 async function run(command, args, options = {}) {
@@ -225,6 +231,10 @@ try {
 	step(`Saved project has ${JSON.stringify(zoomRegions)}`);
 	// Positions only. What was typed must not be written down anywhere.
 	expect(Object.keys(typing[0]).sort()).toEqual(["cx", "cy", "interactionType", "timeMs"]);
+	await expectCloseEndsApp(session, () =>
+		editor.evaluate(() => void window.electronAPI.windowControl("close")),
+	);
+	step("Closing the editor ended the app");
 } finally {
 	otherWindow?.kill();
 	killTimer = setTimeout(() => session.app.kill("SIGKILL"), 8000);
@@ -236,6 +246,19 @@ try {
 		await once(session.app, "exit");
 	clearTimeout(killTimer);
 	await session.browser.close().catch(() => undefined);
+}
+
+// The cross on the bar ends the app as well.
+const second = await launch();
+try {
+	const bar = await second.waitForWindow("hud-overlay");
+	const cross = bar.getByRole("button", { name: "Close", exact: true });
+	await expect(cross).toBeVisible({ timeout: 40_000 });
+	await expectCloseEndsApp(second, () => cross.click({ timeout: 10_000 }));
+	step("Closing the bar ended the app");
+} finally {
+	if (second.app.exitCode === null) second.app.kill("SIGKILL");
+	await second.browser.close().catch(() => undefined);
 }
 
 // Export that project through the app's own exporter.

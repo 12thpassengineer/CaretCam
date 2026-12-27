@@ -4,6 +4,8 @@
 - **The recording bar has a minimize button** and stays in the taskbar while you record. Recording continues when it is minimized.
 - **The recording bar no longer stays on top** of your other windows. Click CaretCam in the taskbar to bring it back.
 
+- **Closing the app ends it.** CaretCam no longer stays behind as a small icon near the clock. The close button on the bar and on the editor both end the app; right after a recording it first finishes saving.
+
 **Which file do I need?**
 
 - `CaretCam-windows-x64.exe` installs the app. It also updates an earlier version.

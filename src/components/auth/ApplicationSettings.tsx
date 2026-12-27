@@ -114,13 +114,14 @@ export function ApplicationSettings() {
 						<h2>{t("settings.application.behavior", "App behavior")}</h2>
 					</header>
 					<div className="settings-group">
-						{toggle(
+						{/* Windows always shows the app in the taskbar. */}
+						{preferences.platform !== "win32" && toggle(
 							showLabel,
 							preferences.showInDock,
 							false,
 							(showInDock) => void run({ showInDock }),
 						)}
-						<div className="settings-dependent-row">
+						{preferences.platform !== "win32" && <div className="settings-dependent-row">
 							{toggle(
 								hideLabel,
 								preferences.hideWhileRecording,
@@ -146,7 +147,7 @@ export function ApplicationSettings() {
 												"Recording controls stay available in the system tray and on screen.",
 											),
 							)}
-						</div>
+						</div>}
 						{preferences.launchAtLoginSupported &&
 							toggle(
 								t("settings.application.launch", "Launch at login"),

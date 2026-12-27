@@ -122,13 +122,11 @@ describe("recording Dock presence", () => {
 	});
 });
 
-it.each([
-	[null, false],
-	[false, false],
-	[true, true],
-])("keeps the Windows bar in the taskbar while recording unless told otherwise (%s)", async (preference, hidden) => {
+it("always keeps the Windows app in the taskbar and never in the tray", async () => {
 	Object.defineProperty(process, "platform", { value: "win32" });
-	state.hideWhileRecording = preference;
+	// Left over from a version that could hide.
+	state.showInDock = false;
+	state.hideWhileRecording = true;
 	const p = await setup();
 	const win = {
 		isDestroyed: () => false,
@@ -139,7 +137,8 @@ it.each([
 	};
 	p.registerDesktopPresenceWindow(win as unknown as Electron.BrowserWindow);
 	p.setDesktopPresenceRecording(true);
-	expect(win.setSkipTaskbar).toHaveBeenLastCalledWith(hidden);
+	expect(win.setSkipTaskbar).toHaveBeenLastCalledWith(false);
+	expect(p.desktopPresenceNeedsTray()).toBe(false);
 	p.setDesktopPresenceRecording(false);
 	expect(win.setSkipTaskbar).toHaveBeenLastCalledWith(false);
 });
@@ -149,7 +148,7 @@ it.each(["linux", "win32"])("does not use the macOS Dock on %s", async (platform
 	const { app } = await import("electron");
 	const p = await setup();
 	p.setDesktopPresenceRecording(true);
-	expect(p.desktopPresenceNeedsTray()).toBe(true);
+	expect(p.desktopPresenceNeedsTray()).toBe(platform === "linux");
 	p.setDesktopPresenceRecording(false);
 	expect(app.dock.hide).not.toHaveBeenCalled();
 	expect(app.dock.show).not.toHaveBeenCalled();

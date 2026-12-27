@@ -383,6 +383,9 @@ function LaunchWindowContent() {
 	const minimize =
 		platform === "win32" ? () => void window.electronAPI.windowControl("minimize") : undefined;
 
+	// Windows has no hidden background mode: the cross ends the app.
+	const closeLabel = platform === "win32" ? commonT("actions.close") : t("recording.hideHud");
+
 	const recordingControls = (
 		<RecordingControls
 			busy={restarting || discarding}
@@ -577,14 +580,14 @@ function LaunchWindowContent() {
 					</Button>
 				</HudTooltip>
 			)}
-			<HudTooltip label={t("recording.hideHud")}>
+			<HudTooltip label={closeLabel}>
 				<Button
 					variant="ghost"
 					size="icon"
 					iconSize="lg"
 					onClick={() => window.electronAPI?.hudOverlayHide?.()}
 					disabled={countdownActive}
-					aria-label={t("recording.hideHud")}
+					aria-label={closeLabel}
 				>
 					<XIcon className="size-5" />
 				</Button>

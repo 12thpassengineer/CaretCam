@@ -565,6 +565,8 @@ ipcMain.on("hud-overlay-drag", (event, phase: string, screenX: number, screenY: 
 
 ipcMain.on("hud-overlay-hide", (event) => {
 	const window = getHudOverlayWindow();
+	// Windows closes instead of hiding: see main.ts.
+	if (process.platform === "win32") return;
 	if (!window || window.webContents !== event.sender || !window.isVisible()) return;
 	hiddenHud = { window, restoreOnActivation: true };
 	window.hide();

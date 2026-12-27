@@ -22,16 +22,17 @@ function showInDock() {
 }
 
 function hideWhileRecording() {
-	const preference = readAppSetting(HIDE_RECORDING_KEY);
-	// The Windows bar can be minimized, so it needs its taskbar entry while recording.
-	return typeof preference === "boolean" ? preference : process.platform !== "win32";
+	return readAppSetting(HIDE_RECORDING_KEY) !== false;
 }
 
 function visible() {
+	// Windows has no tray icon to come back from, so the taskbar entry always stays.
+	if (process.platform === "win32") return true;
 	return showInDock() && !(recording && hideWhileRecording());
 }
 
 export function desktopPresenceNeedsTray() {
+	if (process.platform === "win32") return false;
 	return recording || !visible();
 }
 

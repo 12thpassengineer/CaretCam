@@ -75,6 +75,7 @@ import {
 } from "./navigationPolicy";
 import { getOnboardingInstallStamp } from "./onboardingIntro";
 import { shouldGrantDisplayCapture, shouldGrantMediaPermission } from "./permissionPolicy";
+import { recordingEditorLoading } from "./recordingEditorLoading";
 import { createReleaseVersionCatalog } from "./releaseVersions";
 import { ensurePackagedRendererServer, getPackagedRendererBaseUrl } from "./rendererServer";
 import { createSaveBeforeCloseController } from "./saveBeforeClose";
@@ -116,7 +117,6 @@ import {
 	getStartupOnboardingWindow,
 	getUpdateToastWindow,
 	hideUpdateToastWindow,
-	isHudHiddenByUser,
 	isHudOverlayMousePassthroughSupported,
 	raiseHudOverlayWindow,
 	reassertHudOverlayMousePassthrough as reassertHudOverlayMouseState,
@@ -438,6 +438,50 @@ function closeEditorWindowToHud(window: BrowserWindow | null) {
 	closeEditorWindowBypassingUnsavedPrompt(window);
 }
 
+/** The bar that still writes webcam and sound of the last recording. It closes itself. */
+let finishingHud: BrowserWindow | null = null;
+let hudCloseRequested = false;
+const FINISH_RECORDING_TIMEOUT_MS = 120_000;
+
+/** Closing the editor ends the app on Windows, unless the recording bar is in use. */
+async function closeEditorWindowOnWindows(window: BrowserWindow) {
+	if (window.isDestroyed()) return;
+	const hud = getHudOverlayWindow();
+	if (hud && (desktopRecordingActive || hud.isVisible())) {
+		if (mainWindow === window) mainWindow = hud;
+		closeEditorWindowBypassingUnsavedPrompt(window);
+		return;
+	}
+	window.hide();
+	const finishing = finishingHud;
+	if (finishing && !finishing.isDestroyed()) {
+		// Quitting now would cut off the recording that was just made.
+		await new Promise<void>((resolve) => {
+			const timer = setTimeout(resolve, FINISH_RECORDING_TIMEOUT_MS);
+			finishing.once("closed", () => {
+				clearTimeout(timer);
+				resolve();
+			});
+		});
+	}
+	closeEditorWindowBypassingUnsavedPrompt(window);
+	app.quit();
+}
+
+/** The close button on the recording bar. An editor in use stays open. */
+ipcMain.on("hud-overlay-hide", (event) => {
+	const hud = getHudOverlayWindow();
+	if (process.platform !== "win32" || !hud || hud.webContents !== event.sender) return;
+	const editor = getExistingEditorWindow();
+	if (editor && (editor.isVisible() || exportingRenderers.has(editor.webContents.id))) {
+		hud.hide();
+		mainWindow = editor;
+		restoreWindowSafely(editor);
+		return;
+	}
+	app.quit();
+});
+
 function restoreWindowSafely(window: BrowserWindow | null) {
 	if (!window || window.isDestroyed()) {
 		return;
@@ -602,11 +646,29 @@ function createRecordingControls() {
 		const createdHudWindow = createHudOverlayWindow();
 		mainWindow = createdHudWindow;
 		prewarmMonitorHandles();
+		createdHudWindow.on("close", (event) => {
+			// Closing from the taskbar while recording stops and keeps the recording.
+			if (
+				process.platform !== "win32" ||
+				!desktopRecordingActive ||
+				hudCloseRequested ||
+				isAppQuitting
+			)
+				return;
+			event.preventDefault();
+			requestStopRecording();
+		});
 		createdHudWindow.once("closed", () => {
 			recordingFocus.stop();
+			if (finishingHud === createdHudWindow) finishingHud = null;
 			if (mainWindow === createdHudWindow) {
 				mainWindow = null;
 			}
+			const closedByUser = !hudCloseRequested && !isAppQuitting;
+			hudCloseRequested = false;
+			// Hidden helper windows must not keep the app alive without any visible window.
+			if (process.platform === "win32" && closedByUser && !getExistingEditorWindow())
+				app.quit();
 		});
 	} finally {
 		isCreatingMainWindow = false;
@@ -887,7 +949,7 @@ function createTray() {
 function shouldUseTray() {
 	return (
 		process.platform === "linux" ||
-		(process.platform === "win32" && isHudHiddenByUser()) ||
+		// Never on Windows: closing the app there ends it.
 		desktopPresenceNeedsTray()
 	);
 }
@@ -1225,6 +1287,7 @@ function createEditorWindowWrapper(inactive = false, background = false) {
 		}
 	}
 
+	if (recordingEditorLoading.active) finishingHud = getHudOverlayWindow();
 	isCreatingEditorWindow = true;
 	const previousWindow = mainWindow;
 	if (previousWindow && !previousWindow.isDestroyed()) {
@@ -1260,7 +1323,7 @@ function createEditorWindowWrapper(inactive = false, background = false) {
 
 	const closeAfterSave = () => {
 		if (process.platform === "win32" && !isAppQuitting && !getOnboardingWindow())
-			closeEditorWindowToHud(editorWindow);
+			void closeEditorWindowOnWindows(editorWindow);
 		else closeEditorWindowBypassingUnsavedPrompt(editorWindow);
 	};
 	let closeSaveRequestId = 0;
@@ -1302,7 +1365,7 @@ function createEditorWindowWrapper(inactive = false, background = false) {
 				!getOnboardingWindow()
 			) {
 				event.preventDefault();
-				closeEditorWindowToHud(editorWindow);
+				void closeEditorWindowOnWindows(editorWindow);
 			}
 			return;
 		}
@@ -1498,6 +1561,7 @@ app.whenReady().then(async () => {
 		const hud = getHudOverlayWindow();
 		if (hud) {
 			console.log("[main] Closing HUD window via hud-overlay-close");
+			hudCloseRequested = true;
 			hud.close();
 		}
 
