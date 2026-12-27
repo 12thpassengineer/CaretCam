@@ -22,6 +22,13 @@ describe("source list picker lifecycle", () => {
 		expect(await first).toEqual({ success: true, source });
 		expect(picker.isSender(win.webContents)).toBe(false);
 	});
+	it("passes on a request to draw an area", async () => {
+		const { win, picker } = fixture();
+		const pending = picker.open();
+		picker.completeWithArea(7);
+		win.emit("closed");
+		expect(await pending).toEqual({ success: false, areaDisplayId: 7 });
+	});
 	it("resolves dismissal and allows another picker afterwards", async () => {
 		const { win, create, picker } = fixture();
 		const first = picker.open();

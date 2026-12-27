@@ -296,7 +296,9 @@ interface Window {
 		isWaylandScreenCastMissing: () => Promise<boolean>;
 		selectSource: (source: ProcessedDesktopSource) => Promise<ProcessedDesktopSource>;
 		showSourceHighlight: (source: ProcessedDesktopSource) => Promise<{ success: boolean }>;
-		/** Opens the capture picker on every display and resolves when it closes. */
+		/** Closes the source list and lets the person draw an area on this display. */
+		pickSourceArea: (displayId: number) => Promise<boolean>;
+		/** Opens the source list, or the macOS capture picker, and resolves when it closes. */
 		pickCaptureTarget: () => Promise<{
 			success: boolean;
 			canceled?: boolean;
@@ -319,6 +321,8 @@ interface Window {
 			displayBounds: CaptureArea | null;
 			lastArea: CaptureArea | null;
 			allowArea: boolean;
+			/** Only drawing an area is possible, not choosing a window or screen. */
+			areaOnly?: boolean;
 			/** Windows across displays, front to back; the picker clips them locally. */
 			windows: CapturePickerWindow[];
 			cursor: { x: number; y: number } | null;

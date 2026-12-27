@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import type { BrowserWindow } from "electron";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { recordingEditorLoading } from "../../recordingEditorLoading";
 import type { SelectedSource } from "../types";
 
@@ -109,17 +109,20 @@ function pickerFixture(editor: BrowserWindow | null = null) {
 		return current;
 	});
 	const createEditor = vi.fn();
+	const pickCaptureTarget = vi.fn(async () => undefined);
 	const { pickSourceList } = registerSourceHandlers({
 		createEditorWindow: createEditor,
 		recordingEditor: { findEditor: () => editor, canReload: () => false },
 		createSourceSelectorWindow: create,
 		getSourceSelectorWindow: () => current,
+		pickCaptureTarget,
 	});
 	return {
 		win,
 		create,
 		createEditor,
 		pickSourceList,
+		pickCaptureTarget,
 		select: (source: SelectedSource) =>
 			mocks.handlers.get("select-source")!({ sender: win.webContents }, source),
 	};
@@ -132,7 +135,13 @@ it("hands Home off to the recording HUD without hiding it from the IPC handler",
 		isDestroyed: () => false,
 		isMinimized: () => false,
 	};
-	const hud = { show: vi.fn(), focus: vi.fn(), isDestroyed: () => false };
+	const hud = {
+		show: vi.fn(),
+		focus: vi.fn(),
+		restore: vi.fn(),
+		isMinimized: () => true,
+		isDestroyed: () => false,
+	};
 	pickerFixture(editor as unknown as BrowserWindow);
 	mocks.fromWebContents.mockReturnValue(editor);
 	mocks.getHudOverlayWindow.mockReturnValue(hud);
@@ -141,6 +150,7 @@ it("hands Home off to the recording HUD without hiding it from the IPC handler",
 	showRecordingHud({ sender: {} });
 	expect(mocks.setHudRecordingPreparationActive).toHaveBeenLastCalledWith(true, undefined);
 	showRecordingHud({ sender: {} }, { hideEditor: true });
+	expect(hud.restore).toHaveBeenCalledTimes(2);
 	expect(hud.show).toHaveBeenCalledTimes(2);
 	expect(hud.focus).toHaveBeenCalledTimes(2);
 	expect(mocks.setHudRecordingPreparationActive).toHaveBeenLastCalledWith(true, editor);
@@ -247,6 +257,70 @@ it("Wayland starts unselected and prepares its portal only after an explicit pic
 	});
 	expect(picker.create).not.toHaveBeenCalled();
 	expect(mocks.sources).not.toHaveBeenCalled();
+});
+
+describe("the Windows source list", () => {
+	beforeEach(() => {
+		Object.defineProperty(process, "platform", { value: "win32" });
+	});
+	it("selects a window whose title changed, without its pictures", async () => {
+		mocks.sources.mockResolvedValue([
+			{ id: "window:101:0", name: "Video 0:02", display_id: "" },
+		]);
+		const picker = pickerFixture();
+		const pending = picker.pickSourceList();
+		await picker.select({ id: "window:101:0", name: "Video 0:01", appIcon: "data:image" });
+		const source = {
+			id: "window:101:0",
+			name: "Video 0:02",
+			windowTitle: "Video 0:02",
+			display_id: "",
+			sourceType: "window",
+		};
+		expect(await pending).toEqual({ success: true, source });
+		expect(mocks.selected).toEqual(source);
+	});
+	it("keeps the list open when the window was closed meanwhile", async () => {
+		mocks.sources.mockResolvedValue([]);
+		const picker = pickerFixture();
+		const pending = picker.pickSourceList();
+		await expect(picker.select({ id: "window:101:0", name: "Document" })).rejects.toThrow(
+			"no longer available",
+		);
+		expect(mocks.selected).toBeNull();
+		picker.win.close();
+		expect(await pending).toEqual({ success: false, canceled: true });
+	});
+	it("selects a screen without looking anything up again", async () => {
+		const picker = pickerFixture();
+		const pending = picker.pickSourceList();
+		await picker.select({
+			id: "screen:1:0",
+			name: "Screen 2",
+			display_id: "2",
+			thumbnail: "data:image",
+		});
+		expect(mocks.sources).not.toHaveBeenCalled();
+		expect(await pending).toEqual({
+			success: true,
+			source: { id: "screen:1:0", name: "Screen 2", display_id: "2", sourceType: "screen" },
+		});
+	});
+	it("only lets the open list ask for an area", async () => {
+		const picker = pickerFixture();
+		const pending = picker.pickSourceList();
+		const ask = mocks.handlers.get("pick-source-area")!;
+		expect(ask({ sender: {} }, 2)).toBe(false);
+		expect(ask({ sender: picker.win.webContents }, "2")).toBe(false);
+		expect(ask({ sender: picker.win.webContents }, 2)).toBe(true);
+		expect(await pending).toEqual({ success: false, areaDisplayId: 2 });
+	});
+	it("reopens through the same pick after a source was lost", async () => {
+		const picker = pickerFixture();
+		await mocks.handlers.get("open-source-selector")!();
+		expect(picker.pickCaptureTarget).toHaveBeenCalledOnce();
+		expect(picker.create).not.toHaveBeenCalled();
+	});
 });
 
 function hudIconFixture() {

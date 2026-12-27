@@ -39,7 +39,7 @@ async function setup() {
 		refreshEntryPoints: vi.fn(),
 		stopRecording,
 		onRecordingOwnerLost: vi.fn(),
-		stopIcon: {} as Electron.NativeImage,
+		stopIcon: { isEmpty: () => true } as Electron.NativeImage,
 	});
 	return { ...presence, stopRecording };
 }
@@ -120,6 +120,28 @@ describe("recording Dock presence", () => {
 		expect(state.dockVisible).toBe(true);
 		expect(p.desktopPresenceNeedsTray()).toBe(true);
 	});
+});
+
+it.each([
+	[null, false],
+	[false, false],
+	[true, true],
+])("keeps the Windows bar in the taskbar while recording unless told otherwise (%s)", async (preference, hidden) => {
+	Object.defineProperty(process, "platform", { value: "win32" });
+	state.hideWhileRecording = preference;
+	const p = await setup();
+	const win = {
+		isDestroyed: () => false,
+		on: vi.fn(),
+		once: vi.fn(),
+		setSkipTaskbar: vi.fn(),
+		setThumbarButtons: vi.fn(),
+	};
+	p.registerDesktopPresenceWindow(win as unknown as Electron.BrowserWindow);
+	p.setDesktopPresenceRecording(true);
+	expect(win.setSkipTaskbar).toHaveBeenLastCalledWith(hidden);
+	p.setDesktopPresenceRecording(false);
+	expect(win.setSkipTaskbar).toHaveBeenLastCalledWith(false);
 });
 
 it.each(["linux", "win32"])("does not use the macOS Dock on %s", async (platform) => {

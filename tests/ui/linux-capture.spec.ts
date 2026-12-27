@@ -56,7 +56,7 @@ test("Linux lists screens and windows and selects the requested window", async (
 	await openLinuxList(page);
 	await expect(page.getByRole("button", { name: "Refresh", exact: true })).toBeInViewport();
 	await page.screenshot({ path: testInfo.outputPath("linux-source-list.png") });
-	await expect(page.getByRole("heading", { name: "Screens", exact: true })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Entire screen", exact: true })).toBeVisible();
 	await expect(page.getByRole("heading", { name: "Windows", exact: true })).toBeVisible();
 	await page.getByRole("button", { name: "Document", exact: true }).click();
 	await expect(page.locator("html")).toHaveAttribute("data-selected", "window:101:0");

@@ -1,15 +1,13 @@
-The first version of CaretCam, an independent fork of [Recordly](https://github.com/webadderallorg/Recordly) 2.0.
+**New in 1.1**
 
-**New compared to Recordly**
-
-- **Zoom while typing.** The video zooms in on the text you type, without a mouse click. It works for the Run box (Windows key + R), browsers and most Windows apps.
-- **Dedicated graphics card.** On computers with two graphics chips, previews and exports run on the dedicated one. You can turn this off under Settings → General.
-- **No account.** All features that run on your computer are included. Sign-in, paid plans, sharing links, the online wallpaper search and error reporting run on Recordly's own servers and are left out.
+- **Choosing what to record is now one simple list.** It shows every screen, with a picture, and every open window. The app no longer covers all your monitors with a selection overlay, which was slow with several monitors. To record a part of a screen, use "Select area" under that screen.
+- **The recording bar has a minimize button** and stays in the taskbar while you record. Recording continues when it is minimized.
+- **The recording bar no longer stays on top** of your other windows. Click CaretCam in the taskbar to bring it back.
 
 **Which file do I need?**
 
-- `CaretCam-windows-x64.exe` installs the app.
+- `CaretCam-windows-x64.exe` installs the app. It also updates an earlier version.
 - `CaretCam-windows-x64.zip` runs without installing: unpack it and start `CaretCam.exe`.
 - The other files are for updates, checksums and the source code of the included FFmpeg.
 
-The installer is not signed, so Windows may show a "Windows protected your PC" notice. CaretCam can be installed next to Recordly.
+The installer is not signed, so Windows may show a "Windows protected your PC" notice. CaretCam is an independent fork of [Recordly](https://github.com/webadderallorg/Recordly) 2.0 and can be installed next to it.

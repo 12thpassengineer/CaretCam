@@ -4,6 +4,7 @@ import {
 	House,
 	MicrophoneIcon,
 	MicrophoneSlashIcon,
+	MinusIcon,
 	MonitorIcon,
 	SpeakerHighIcon,
 	VideoCameraIcon,
@@ -89,6 +90,7 @@ export function LaunchWindow() {
 function LaunchWindowContent() {
 	const t = useScopedT("launch");
 	const captureT = useScopedT("capture");
+	const commonT = useScopedT("common");
 	const { openId } = useLaunchPopoverCoordinator();
 	const [discarding, setDiscarding] = useState(false);
 
@@ -378,6 +380,9 @@ function LaunchWindowContent() {
 		</HudTooltip>
 	);
 
+	const minimize =
+		platform === "win32" ? () => void window.electronAPI.windowControl("minimize") : undefined;
+
 	const recordingControls = (
 		<RecordingControls
 			busy={restarting || discarding}
@@ -394,6 +399,7 @@ function LaunchWindowContent() {
 					setDiscarding(false);
 				}
 			}}
+			onMinimize={minimize}
 			formatTime={formatTime}
 		/>
 	);
@@ -558,6 +564,19 @@ function LaunchWindowContent() {
 
 			<span aria-hidden="true" className={styles.sourceDivider} />
 			{homeButton}
+			{minimize && (
+				<HudTooltip label={commonT("actions.minimize")}>
+					<Button
+						variant="ghost"
+						size="icon"
+						iconSize="lg"
+						onClick={minimize}
+						aria-label={commonT("actions.minimize")}
+					>
+						<MinusIcon className="size-5" />
+					</Button>
+				</HudTooltip>
+			)}
 			<HudTooltip label={t("recording.hideHud")}>
 				<Button
 					variant="ghost"

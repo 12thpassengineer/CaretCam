@@ -118,6 +118,7 @@ import {
 	hideUpdateToastWindow,
 	isHudHiddenByUser,
 	isHudOverlayMousePassthroughSupported,
+	raiseHudOverlayWindow,
 	reassertHudOverlayMousePassthrough as reassertHudOverlayMouseState,
 	replayOnboardingIntro,
 	revealStartupOnboardingWindow,
@@ -510,7 +511,7 @@ function showHudOverlayFromTray() {
 
 	if (process.platform === "win32" && isHudOverlayMousePassthroughSupported()) {
 		hud.showInactive();
-		hud.moveTop();
+		raiseHudOverlayWindow(hud);
 		reassertHudOverlayMouseState();
 		return true;
 	}

@@ -439,16 +439,45 @@ export async function getDesktopSources(
 	}
 }
 
+/** Keeps only what recording needs, and refuses a window that closed while the list was open. */
+async function resolveListedSource(source: SelectedSource): Promise<SelectedSource> {
+	if (!source.id?.startsWith("window:"))
+		return {
+			id: source.id,
+			name: source.name,
+			display_id: source.display_id,
+			sourceType: "screen",
+		};
+	const windows = await getDesktopSources(
+		{ types: ["window"], thumbnailSize: { width: 0, height: 0 } },
+		{ strict: true },
+	);
+	// Match by id only: titles of players and browsers change all the time.
+	const live = windows.find((entry) => entry.id === source.id);
+	if (!live)
+		throw new Error("That window or screen is no longer available. Refresh the source list.");
+	return {
+		id: live.id,
+		name: live.name,
+		windowTitle: live.name,
+		display_id: live.display_id,
+		sourceType: "window",
+	};
+}
+
 export function registerSourceHandlers({
 	createEditorWindow,
 	recordingEditor,
 	createSourceSelectorWindow,
 	getSourceSelectorWindow,
+	pickCaptureTarget,
 }: {
 	createEditorWindow: () => void;
 	recordingEditor: RecordingEditorOptions;
 	createSourceSelectorWindow: () => BrowserWindow;
 	getSourceSelectorWindow: () => BrowserWindow | null;
+	/** Runs the whole pick, including drawing an area. */
+	pickCaptureTarget?: () => Promise<unknown>;
 }) {
 	const recordingNavigation = createRecordingEditorNavigation(
 		createEditorWindow,
@@ -474,7 +503,10 @@ export function registerSourceHandlers({
 				);
 			source = validated;
 		}
-		if (source.id?.startsWith("window:")) {
+		const fromWindowsList = process.platform === "win32" && fromSelector;
+		if (fromWindowsList) source = await resolveListedSource(source);
+		// Recording brings the window forward, so choosing it in the list need not wait for that.
+		if (source.id?.startsWith("window:") && !fromWindowsList) {
 			await bringSelectedWindowForward(source);
 		}
 		if (isCursorCaptureActive) return selectedSource;
@@ -490,6 +522,13 @@ export function registerSourceHandlers({
 		}
 		app.focus({ steal: true });
 		return selectedSource;
+	});
+
+	ipcMain.handle("pick-source-area", (event, displayId: unknown) => {
+		if (!sourceListPicker.isSender(event.sender) || typeof displayId !== "number") return false;
+		sourceListPicker.completeWithArea(displayId);
+		getSourceSelectorWindow()?.close();
+		return true;
 	});
 
 	ipcMain.handle("show-source-highlight", async (_, source: SelectedSource) => {
@@ -739,6 +778,10 @@ body{background:transparent;overflow:hidden;width:100vw;height:100vh}
 			sourceSelectorWin.focus();
 			return;
 		}
+		if (process.platform === "win32" && pickCaptureTarget) {
+			void pickCaptureTarget();
+			return;
+		}
 		createSourceSelectorWindow();
 	});
 	ipcMain.handle("show-recording-hud", (event, options?: { hideEditor?: boolean }) => {
@@ -754,6 +797,7 @@ body{background:transparent;overflow:hidden;width:100vw;height:100vh}
 		);
 		const hud = getHudOverlayWindow();
 		if (hud && !hud.isDestroyed()) {
+			if (hud.isMinimized()) hud.restore();
 			hud.show();
 			hud.focus();
 		} else {

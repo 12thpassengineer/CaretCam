@@ -118,13 +118,18 @@ describe("selection-only picker IPC", () => {
 });
 
 describe("area picks", () => {
-	it("offers and accepts area picks on Windows like on macOS", async () => {
+	it("draws an area only on the display chosen in the Windows list", async () => {
 		Object.defineProperty(process, "platform", { value: "win32" });
-		expect(await call("get-capture-picker-context", mocks.overlay, 1)).toMatchObject({
-			allowArea: true,
-		});
+		mocks.pickSourceList.mockResolvedValue({ success: false, areaDisplayId: 1 });
 		const pending = call("pick-capture-target", mocks.outsider);
 		await vi.waitFor(() => expect(mocks.create).toHaveBeenCalledOnce());
+		expect(mocks.create).toHaveBeenCalledWith(expect.any(Function), 1);
+		expect(mocks.list).not.toHaveBeenCalled();
+		expect(await call("get-capture-picker-context", mocks.overlay, 1)).toMatchObject({
+			allowArea: true,
+			areaOnly: true,
+			windows: [],
+		});
 		await call("complete-capture-pick", mocks.overlay, {
 			kind: "area",
 			x: 100,
@@ -141,6 +146,15 @@ describe("area picks", () => {
 				area: { x: 100, y: 200, width: 640, height: 480 },
 			},
 		});
+	});
+	it("does not wait for an overlay when the chosen monitor was unplugged", async () => {
+		Object.defineProperty(process, "platform", { value: "win32" });
+		mocks.pickSourceList.mockResolvedValue({ success: false, areaDisplayId: 99 });
+		expect(await call("pick-capture-target", mocks.outsider)).toMatchObject({
+			success: false,
+			message: "That window or screen is no longer available.",
+		});
+		expect(mocks.create).not.toHaveBeenCalled();
 	});
 	it("still drops area picks on Linux", async () => {
 		Object.defineProperty(process, "platform", { value: "linux" });
@@ -243,8 +257,11 @@ it("does not open overlays if recording starts while listing windows", async () 
 	expect(mocks.create).not.toHaveBeenCalled();
 });
 
-it("keeps X11 on the source list and coalesces concurrent opens", async () => {
-	Object.defineProperty(process, "platform", { value: "linux" });
+it.each([
+	"linux",
+	"win32",
+])("uses one source list on %s, covers no monitor and coalesces concurrent opens", async (name) => {
+	Object.defineProperty(process, "platform", { value: name });
 	vi.stubEnv("XDG_SESSION_TYPE", "x11");
 	let finish!: (result: unknown) => void;
 	mocks.pickSourceList.mockReturnValue(

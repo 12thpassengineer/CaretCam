@@ -107,8 +107,11 @@ it("keeps the hovered HUD interactive across the work area when recording starts
 	);
 	const mouse = vi.fn();
 	const setBounds = vi.fn();
+	const moveTop = vi.fn();
+	let minimized = false;
 	const workArea = { x: 1920, y: 24, width: 1536, height: 816 };
 	const context: Record<string, unknown> = {
+		process: { platform: "win32" },
 		hudOverlayIgnoringMouse: true,
 		hudOverlaySourceSelectionActive: false,
 		hudOverlayRecordingActive: false,
@@ -118,7 +121,9 @@ it("keeps the hovered HUD interactive across the work area when recording starts
 		hudOverlayMouseReassertTimer: null,
 		hudOverlayWindow: {
 			isDestroyed: () => false,
-			isVisible: () => false,
+			isVisible: () => true,
+			isMinimized: () => minimized,
+			moveTop,
 			setBounds,
 			setIgnoreMouseEvents: mouse,
 		},
@@ -135,7 +140,7 @@ it("keeps the hovered HUD interactive across the work area when recording starts
 		reassertHudOverlayCaptureProtection: vi.fn(),
 	};
 	runInNewContext(
-		`${ts.transpileModule(`${bounds}\n${passthrough}\n${recordingActive.replace("export ", "")}`, {}).outputText}
+		`${ts.transpileModule(`${bounds.replace("export ", "")}\n${passthrough}\n${recordingActive.replace("export ", "")}`, {}).outputText}
 		this.setHudOverlayMousePassthrough = setHudOverlayMousePassthrough;
 		this.setHudOverlayRecordingActive = setHudOverlayRecordingActive;`,
 		context,
@@ -153,6 +158,14 @@ it("keeps the hovered HUD interactive across the work area when recording starts
 	setPassthrough(true);
 	setRecording(false);
 	expect(mouse).toHaveBeenLastCalledWith(true, { forward: true });
+
+	// Hovering must not pull the Windows bar in front, nor bring it back when minimized.
+	expect(moveTop).not.toHaveBeenCalled();
+	setBounds.mockClear();
+	minimized = true;
+	setRecording(true);
+	setPassthrough(false);
+	expect(setBounds).not.toHaveBeenCalled();
 });
 
 it("preserves user/compositor HUD size on Wayland across recording state changes", () => {
@@ -166,6 +179,7 @@ it("preserves user/compositor HUD size on Wayland across recording state changes
 	let currentBounds = { x: 100, y: 200, width: 920, height: 480 };
 	const workArea = { x: 0, y: 0, width: 1920, height: 1080 };
 	const context: Record<string, unknown> = {
+		process: { platform: "linux" },
 		hudOverlayFallbackExpanded: false,
 		hudOverlayRecordingActive: false,
 		hudOverlayWebcamPreviewVisible: true,
@@ -185,7 +199,7 @@ it("preserves user/compositor HUD size on Wayland across recording state changes
 		shouldExpandHudOverlayFallback,
 	};
 	runInNewContext(
-		`${ts.transpileModule(bounds, {}).outputText}
+		`${ts.transpileModule(bounds.replace("export ", ""), {}).outputText}
 		this.applyHudOverlayBounds = applyHudOverlayBounds;`,
 		context,
 	);

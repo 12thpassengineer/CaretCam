@@ -5,9 +5,11 @@ export type SourceListPickResult = {
 	success: boolean;
 	canceled?: boolean;
 	source?: SelectedSource;
+	/** The person wants to draw an area on this display instead. */
+	areaDisplayId?: number;
 };
 
-/** Keeps the existing Linux source-list window open until selection or dismissal. */
+/** Keeps the source-list window open until selection or dismissal. */
 export function createSourceListPicker(createWindow: () => BrowserWindow) {
 	let activeWindow: BrowserWindow | null = null;
 	let pending: Promise<SourceListPickResult> | null = null;
@@ -32,6 +34,10 @@ export function createSourceListPicker(createWindow: () => BrowserWindow) {
 		},
 		complete(source: SelectedSource) {
 			finish?.({ success: true, source });
+			finish = null;
+		},
+		completeWithArea(areaDisplayId: number) {
+			finish?.({ success: false, areaDisplayId });
 			finish = null;
 		},
 	};

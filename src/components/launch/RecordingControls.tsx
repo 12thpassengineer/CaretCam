@@ -1,5 +1,5 @@
 import { Button, Tooltip } from "@heroui/react";
-import { PauseIcon, PlayIcon, Trash } from "@/components/ui/icons";
+import { MinusIcon, PauseIcon, PlayIcon, Trash } from "@/components/ui/icons";
 import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { useScopedT } from "@/contexts/I18nContext";
 import styles from "./LaunchWindow.module.css";
@@ -11,6 +11,8 @@ interface RecordingControlsProps {
 	onPauseResume: () => void;
 	onStopRecording: () => void;
 	onCancelRecording: () => void | Promise<unknown>;
+	/** Only where the bar has a taskbar entry to come back from. */
+	onMinimize?: () => void;
 	formatTime: (seconds: number) => string;
 }
 
@@ -21,10 +23,12 @@ export function RecordingControls({
 	onPauseResume,
 	onStopRecording,
 	onCancelRecording,
+	onMinimize,
 	formatTime,
 }: RecordingControlsProps) {
 	const t = useScopedT("launch");
 	const captureT = useScopedT("capture");
+	const commonT = useScopedT("common");
 	return (
 		<div
 			role="group"
@@ -83,6 +87,20 @@ export function RecordingControls({
 				</Button>
 				<Tooltip.Content>{captureT("discardRecording")}</Tooltip.Content>
 			</Tooltip>
+			{onMinimize && (
+				<Tooltip>
+					<Button
+						isIconOnly
+						variant="ghost"
+						className={styles.hudAction}
+						aria-label={commonT("actions.minimize")}
+						onPress={onMinimize}
+					>
+						<MinusIcon className="size-5" />
+					</Button>
+					<Tooltip.Content>{commonT("actions.minimize")}</Tooltip.Content>
+				</Tooltip>
+			)}
 		</div>
 	);
 }

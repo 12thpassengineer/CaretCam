@@ -30,6 +30,8 @@ export function CapturePicker() {
 	const displayId = Number(new URLSearchParams(window.location.search).get("displayId"));
 	const [target, setTarget] = useState<Target | null>(null);
 	const [allowArea, setAllowArea] = useState(false);
+	const [areaOnly, setAreaOnly] = useState(false);
+	const areaOnlyRef = useRef(false);
 	const windowOrder = useRef<string[]>([]);
 	const windows = useRef<{ window: CapturePickerWindow; rect: AreaRect }[]>([]);
 	const origin = useRef({ x: window.screenX, y: window.screenY });
@@ -44,6 +46,7 @@ export function CapturePicker() {
 	const editingArea = useRef(false);
 	const completed = useRef(false);
 	const targetAt = useCallback((x: number, y: number): Target | null => {
+		if (areaOnlyRef.current) return null;
 		const hit = frontmostAt(windows.current, x, y);
 		return hit
 			? { kind: "window", window: hit.window, rect: hit.rect }
@@ -105,6 +108,8 @@ export function CapturePicker() {
 				if (disposed) return;
 				if (context.displayBounds) origin.current = context.displayBounds;
 				setAllowArea(context.allowArea === true);
+				areaOnlyRef.current = context.areaOnly === true;
+				setAreaOnly(areaOnlyRef.current);
 				windowOrder.current = context.windows.map((entry) => entry.id);
 				windows.current = context.windows
 					.map((entry) => ({
@@ -262,7 +267,8 @@ export function CapturePicker() {
 				}
 				const next = targetAt(event.clientX, event.clientY);
 				update(next);
-				finish(next);
+				// A click without dragging chooses nothing while drawing an area.
+				if (next) finish(next);
 			}}
 			onPointerCancel={() => {
 				press.current = null;
@@ -272,6 +278,11 @@ export function CapturePicker() {
 				finish(null);
 			}}
 		>
+			{areaOnly && !target && (
+				<div className="pointer-events-none absolute left-1/2 top-12 -translate-x-1/2 rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white">
+					{t("selectArea")}
+				</div>
+			)}
 			{target && (
 				<div
 					className={
@@ -347,10 +358,11 @@ export function CapturePicker() {
 						variant="secondary"
 						size="sm"
 						onClick={() => {
-							resetSelection();
+							if (areaOnly) finish(null);
+							else resetSelection();
 						}}
 					>
-						{t("chooseAnotherSource")}
+						{t(areaOnly ? "cancel" : "chooseAnotherSource")}
 					</Button>
 				</div>
 			)}

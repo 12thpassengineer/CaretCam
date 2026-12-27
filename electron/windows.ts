@@ -308,6 +308,8 @@ function applyHudOverlayBounds() {
 	if (!hudOverlayWindow || hudOverlayWindow.isDestroyed()) {
 		return;
 	}
+	// Moving a minimized window could bring it back; "restore" applies the bounds.
+	if (process.platform === "win32" && hudOverlayWindow.isMinimized()) return;
 	if (isHudOverlayResizable()) {
 		// Wayland clients cannot shift (x, y) upward to keep the bottom-aligned bar
 		// anchored across height changes; preserve the user/compositor size unless it
@@ -324,10 +326,24 @@ function applyHudOverlayBounds() {
 	}
 
 	positionUpdateToastWindow();
-	if (!hudOverlayWindow.isVisible()) {
+	// On Windows the bar is an ordinary window. This also runs while the pointer
+	// merely passes over it, which must not pull it in front of other windows.
+	if (!hudOverlayWindow.isVisible() || process.platform === "win32") {
 		return;
 	}
 	hudOverlayWindow.moveTop();
+}
+
+/** Brings the bar to the front once, for example after a click on the tray icon. */
+export function raiseHudOverlayWindow(hud: BrowserWindow): void {
+	if (process.platform !== "win32") {
+		hud.moveTop();
+		return;
+	}
+	// Windows ignores a plain raise from a background app. Being on top for a
+	// moment is allowed, and leaves the window in front without staying there.
+	hud.setAlwaysOnTop(true);
+	hud.setAlwaysOnTop(false);
 }
 
 function getUpdateToastBounds() {
@@ -714,7 +730,7 @@ export function createHudOverlayWindow(): BrowserWindow {
 		// passthrough and client-side window positioning are unavailable.
 		resizable: resizableHud,
 		...(resizableHud ? { minWidth: 460, minHeight: 110 } : {}),
-		alwaysOnTop: true,
+		alwaysOnTop: process.platform !== "win32",
 		// The HUD is CaretCam's persistent top-level window, so it owns the
 		// Windows taskbar entry while auxiliary overlays stay hidden there.
 		...getHudOverlayTaskbarOptions(process.platform),
@@ -728,10 +744,11 @@ export function createHudOverlayWindow(): BrowserWindow {
 			backgroundThrottling: false,
 		},
 	});
-	// Keep the recording controls and webcam above normal and full-screen apps.
 	registerDesktopPresenceWindow(win, process.platform === "win32", true);
 	// Transparent regions remain click-through via setIgnoreMouseEvents().
-	win.setAlwaysOnTop(true, "screen-saver");
+	// Windows shows the bar in the taskbar, so it can go behind other windows or be
+	// minimized. Elsewhere it has no such entry and stays above everything.
+	if (process.platform !== "win32") win.setAlwaysOnTop(true, "screen-saver");
 	if (process.platform === "darwin") {
 		win.setVisibleOnAllWorkspaces(true, {
 			visibleOnFullScreen: true,
@@ -757,12 +774,12 @@ export function createHudOverlayWindow(): BrowserWindow {
 		applyHudOverlayCaptureProtectionToWindow(win, hudOverlayHiddenFromCapture);
 		if (process.platform === "win32") {
 			// A focusable window is required for a Windows taskbar entry, but the
-			// always-on-top HUD must not steal focus when CaretCam starts.
+			// HUD must not steal focus when CaretCam starts.
 			win.showInactive();
 		} else {
 			win.show();
 		}
-		win.moveTop();
+		raiseHudOverlayWindow(win);
 		applyHudOverlayCaptureProtectionToWindow(win, hudOverlayHiddenFromCapture);
 		if (process.platform === "win32" && isHudOverlayMousePassthroughSupported()) {
 			win.setIgnoreMouseEvents(false);
@@ -780,15 +797,13 @@ export function createHudOverlayWindow(): BrowserWindow {
 			applyHudOverlayCaptureProtectionToWindow(win, hudOverlayHiddenFromCapture);
 			if (hiddenHud?.window === win) hiddenHud = null;
 			if (readyRecordingHud === win) recordingHudHandoff.complete(win);
-			if (process.platform === "win32" && recordingFocusWindows.length > 0)
-				raiseHudAboveRecordingFocus();
 		}
 	});
 	win.on("restore", () => {
-		if (!win.isDestroyed()) {
-			if (process.platform === "win32" && recordingFocusWindows.length > 0)
-				raiseHudAboveRecordingFocus();
-		}
+		if (win.isDestroyed() || process.platform !== "win32") return;
+		applyHudOverlayBounds();
+		// Restoring can recreate native flags, as showing does.
+		applyHudOverlayCaptureProtectionToWindow(win, hudOverlayHiddenFromCapture);
 	});
 
 	if (isHudOverlayMousePassthroughSupported()) {
@@ -879,7 +894,10 @@ export function createHudOverlayWindow(): BrowserWindow {
 		process.platform === "win32"
 			? startHudPointerRecovery({
 					canRecover: () =>
-						!win.isDestroyed() && win.isVisible() && !hudOverlaySourceSelectionActive,
+						!win.isDestroyed() &&
+						win.isVisible() &&
+						!win.isMinimized() &&
+						!hudOverlaySourceSelectionActive,
 					getCursor: () => screen.getCursorScreenPoint(),
 					getBounds: () => hudOverlayInteractiveBounds,
 					recover: () => {
@@ -1108,7 +1126,7 @@ function restoreHudAfterUpdateToast(): void {
 	} else {
 		hud.show();
 	}
-	hud.moveTop();
+	raiseHudOverlayWindow(hud);
 	setHudOverlayMousePassthrough(hudOverlayIgnoringMouse);
 }
 
@@ -1640,15 +1658,16 @@ export function closeOnboardingWindow(): void {
 }
 
 export function createSourceSelectorWindow(): BrowserWindow {
-	const { width, height } = getScreen().getPrimaryDisplay().workAreaSize;
+	// Open where the person just clicked, not always on the primary monitor.
+	const { workArea } = getScreen().getDisplayNearestPoint(getScreen().getCursorScreenPoint());
+	const width = Math.min(620, workArea.width);
+	const height = Math.min(600, workArea.height);
 
 	const win = new BrowserWindow({
-		width: 620,
-		height: 420,
-		minHeight: 350,
-		maxHeight: 500,
-		x: Math.round((width - 620) / 2),
-		y: Math.round((height - 420) / 2),
+		width,
+		height,
+		x: Math.round(workArea.x + (workArea.width - width) / 2),
+		y: Math.round(workArea.y + (workArea.height - height) / 2),
 		frame: false,
 		resizable: false,
 		alwaysOnTop: true,
@@ -1665,10 +1684,13 @@ export function createSourceSelectorWindow(): BrowserWindow {
 		},
 	});
 
+	if (process.platform === "win32") win.setAlwaysOnTop(true, "screen-saver");
+
 	win.webContents.on("did-finish-load", () => {
 		setTimeout(() => {
 			if (!win.isDestroyed()) {
 				win.show();
+				win.focus();
 			}
 		}, 100);
 	});
@@ -1761,16 +1783,21 @@ export function closeCountdownWindow(): void {
 }
 
 /**
- * Covers every display with a transparent overlay for picking what to record.
+ * Covers every display, or only the given one, with a transparent overlay for
+ * picking what to record.
  * Each overlay renders the `capture-picker` window and reports back over IPC.
  */
-export function createCapturePickerWindows(onClosed: () => void): BrowserWindow[] {
+export function createCapturePickerWindows(
+	onClosed: () => void,
+	onlyDisplayId?: number,
+): BrowserWindow[] {
 	closeCapturePickerWindows();
 	const cursorDisplayId = getScreen().getDisplayNearestPoint(
 		getScreen().getCursorScreenPoint(),
 	).id;
 	capturePickerWindows = getScreen()
 		.getAllDisplays()
+		.filter((display) => onlyDisplayId === undefined || display.id === onlyDisplayId)
 		.map((display) => {
 			const win = new BrowserWindow({
 				...display.bounds,
@@ -1808,7 +1835,7 @@ export function createCapturePickerWindows(onClosed: () => void): BrowserWindow[
 				if (shown || win.isDestroyed()) return;
 				shown = true;
 				win.show();
-				if (display.id === cursorDisplayId) {
+				if (display.id === (onlyDisplayId ?? cursorDisplayId)) {
 					app.focus({ steal: true });
 					win.focus();
 				}
@@ -2044,6 +2071,8 @@ export function showRecordingFocus(target: CaptureArea, otherDisplayIntensity: n
 }
 
 function raiseHudAboveRecordingFocus() {
+	// The Windows bar does not stay on top, not even of the dimming.
+	if (process.platform === "win32") return;
 	if (capturePickerWindows.some((win) => !win.isDestroyed())) return;
 	const hud = getHudOverlayWindow();
 	if (hud?.isVisible() && !hud.isMinimized()) hud.moveTop();

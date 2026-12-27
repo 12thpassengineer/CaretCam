@@ -78,8 +78,9 @@ export function registerIpcHandlers(
 		recordingEditor,
 		createSourceSelectorWindow,
 		getSourceSelectorWindow,
+		pickCaptureTarget: () => pickCaptureTarget(),
 	});
-	registerCapturePickerHandlers({ pickSourceList });
+	const { pickCaptureTarget } = registerCapturePickerHandlers({ pickSourceList });
 	registerRecordingHandlers(onRecordingStateChange);
 	registerVisionMaskHandlers();
 	registerPermissionHandlers();

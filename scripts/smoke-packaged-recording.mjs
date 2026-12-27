@@ -81,6 +81,7 @@ const session = await launch();
 let project;
 let typedAtMs = 0;
 let killTimer;
+let otherWindow;
 try {
 	// A new user lands on the recording bar, not on a sign-in page.
 	const hud = await session.waitForWindow("hud-overlay");
@@ -90,25 +91,97 @@ try {
 	step("First start shows the recording bar");
 	await screenshot(hud, "1-recording-bar");
 
-	const source = await hud.evaluate(async () => {
-		const sources = await window.electronAPI.getSources({
-			types: ["screen"],
-			thumbnailSize: { width: 0, height: 0 },
-		});
-		const screen = sources.find(({ id }) => id.startsWith("screen:"));
-		return screen ? (await window.electronAPI.selectSource(screen)).name : null;
-	});
-	expect(source).toBeTruthy();
-	step(`Recording ${source}`);
+	// Choose from the list: a window, then an area, then the whole screen.
+	const chooser = hud.getByRole("button", { name: "Choose recording source", exact: true });
+	const openList = async () => {
+		const startedAt = Date.now();
+		await chooser.click();
+		const list = await session.waitForWindow("source-selector");
+		await expect(list.getByRole("button", { name: /^Screen 1/ })).toBeVisible();
+		const screensAfter = Date.now() - startedAt;
+		await expect(list.getByRole("heading", { name: "Windows", exact: true })).toBeVisible();
+		step(`List: screens after ${screensAfter} ms, windows after ${Date.now() - startedAt} ms`);
+		// No monitor gets covered.
+		expect(session.types()).not.toContain("capture-picker");
+		return list;
+	};
+	const listClosed = () =>
+		expect.poll(session.types, { timeout: 15_000 }).not.toContain("source-selector");
+	otherWindow = spawn(
+		"pwsh",
+		[
+			"-NoProfile",
+			"-Command",
+			"Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.Application]::Run([Windows.Forms.Form]@{ Text = 'Some other window'; Width = 500; Height = 300 })",
+		],
+		{ stdio: "ignore" },
+	);
+	await new Promise((resolve) => setTimeout(resolve, 5000));
+	let list = await openList();
+	await expect(list.locator("img").first()).toBeVisible();
+	await screenshot(list, "1b-source-list");
+	await list.getByRole("button", { name: "Some other window", exact: true }).click();
+	await listClosed();
+	await expect(chooser).toContainText("Some other window");
+	step("Chose a window");
+	otherWindow.kill();
+
+	list = await openList();
+	await list.getByRole("button", { name: /^Select area: Screen 1/ }).click();
+	const area = await session.waitForWindow("capture-picker");
+	await expect(area.getByText("Select area", { exact: true })).toBeVisible();
+	await area.mouse.move(100, 100);
+	await area.mouse.down();
+	await area.mouse.move(500, 400, { steps: 5 });
+	await area.mouse.up();
+	await area.getByRole("button", { name: "Select area", exact: true }).click();
+	await expect(chooser).toContainText("Area 400×300");
+	step("Chose an area");
+
+	list = await openList();
+	await list.getByRole("button", { name: /^Screen 1/ }).click();
+	await listClosed();
+	await expect(chooser).toContainText("Screen 1");
+	step("Recording the whole screen");
 	await record.click();
 	const stop = hud.getByRole("button", { name: "Stop", exact: true });
 	await expect(stop).toBeVisible({ timeout: 40_000 });
+
+	// The bar is an ordinary window: in the taskbar, not on top, and it can be minimized.
+	const inspect = async (name, ...args) => {
+		const picture = path.join(outputFolder, `${name}.png`);
+		const seen = JSON.parse(
+			await run("pwsh", [
+				...["-NoProfile", "-File", "scripts/inspect-app-windows.ps1"],
+				...["-ProcessId", String(session.app.pid), "-Picture", picture, ...args],
+			]),
+		);
+		step(`${name}: ${JSON.stringify(seen)}`);
+		return seen;
+	};
+	const shownInTaskbar = ({ hasTaskbar, taskbar }) => {
+		if (!hasTaskbar) step("This computer has no taskbar to look at");
+		else expect(taskbar.some((button) => /CaretCam/i.test(button))).toBe(true);
+	};
+	const during = await inspect("1c-while-recording");
+	expect(during.windows.length).toBeGreaterThan(0);
+	expect(during.windows.some(({ topmost }) => topmost)).toBe(false);
+	shownInTaskbar(during);
+	await hud.getByRole("button", { name: "Minimize", exact: true }).click();
+	await new Promise((resolve) => setTimeout(resolve, 1000));
+	const minimized = await inspect("1d-minimized");
+	expect(minimized.windows.some((window) => window.minimized)).toBe(true);
+	shownInTaskbar(minimized);
 
 	const typedIn = JSON.parse(
 		await run("pwsh", ["-NoProfile", "-File", "scripts/type-into-window.ps1"]),
 	);
 	step(`Typed "${typedIn.typed}"`);
 	expect(typedIn.typed.length).toBeGreaterThan(10);
+	const restored = await inspect("1e-restored", "-Restore");
+	expect(restored.windows.some((window) => window.minimized)).toBe(false);
+	expect(restored.windows.some(({ topmost }) => topmost)).toBe(false);
+	step("Recorded while minimized, and the bar came back");
 	await stop.click();
 
 	const editor = await session.waitForWindow("editor");
@@ -153,6 +226,7 @@ try {
 	// Positions only. What was typed must not be written down anywhere.
 	expect(Object.keys(typing[0]).sort()).toEqual(["cx", "cy", "interactionType", "timeMs"]);
 } finally {
+	otherWindow?.kill();
 	killTimer = setTimeout(() => session.app.kill("SIGKILL"), 8000);
 	void session.browser
 		.newBrowserCDPSession()

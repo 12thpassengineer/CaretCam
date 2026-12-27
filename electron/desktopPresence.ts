@@ -22,7 +22,9 @@ function showInDock() {
 }
 
 function hideWhileRecording() {
-	return readAppSetting(HIDE_RECORDING_KEY) !== false;
+	const preference = readAppSetting(HIDE_RECORDING_KEY);
+	// The Windows bar can be minimized, so it needs its taskbar entry while recording.
+	return typeof preference === "boolean" ? preference : process.platform !== "win32";
 }
 
 function visible() {

@@ -628,6 +628,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
 	pickCaptureTarget: () => {
 		return invokeWithDiagnostics("pick-capture-target");
 	},
+	pickSourceArea: (displayId: number) => ipcRenderer.invoke("pick-source-area", displayId),
 	completeCapturePick: (pick: CapturePick | null) => {
 		return invokeWithDiagnostics("complete-capture-pick", pick);
 	},

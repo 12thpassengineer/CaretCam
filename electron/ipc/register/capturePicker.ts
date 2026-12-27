@@ -51,8 +51,10 @@ async function createScreenSource(displayId: number): Promise<SelectedSource | n
 }
 
 /**
- * The capture picker covers every display: hovering highlights the window under
- * the cursor, clicking immediately selects that window or screen, and dragging
+ * Windows and Linux choose from a plain list. On Windows the list can also ask for
+ * an area, which is then drawn on that one display.
+ * On macOS the capture picker covers every display: hovering highlights the window
+ * under the cursor, clicking immediately selects that window or screen, and dragging
  * creates an adjustable recording area.
  */
 export function registerCapturePickerHandlers({
@@ -62,6 +64,7 @@ export function registerCapturePickerHandlers({
 }) {
 	let resolvePendingPick: ((pick: CapturePick | null) => void) | null = null;
 	let pickableWindows: Promise<CapturePickerWindow[]> = Promise.resolve([]);
+	let areaOnly = false;
 
 	const finishPick = (pick: CapturePick | null) => {
 		const resolve = resolvePendingPick;
@@ -91,16 +94,27 @@ export function registerCapturePickerHandlers({
 			};
 		}
 
-		if (process.platform === "linux") return pickSourceList();
+		let areaDisplayId: number | undefined;
+		if (process.platform !== "darwin") {
+			const { areaDisplayId: requested, ...picked } = await pickSourceList();
+			if (requested === undefined || !supportsAreaCapture()) return picked;
+			const connected = getScreen()
+				.getAllDisplays()
+				.some((display) => display.id === requested);
+			if (!connected)
+				return { success: false, message: "That window or screen is no longer available." };
+			areaDisplayId = requested;
+		}
 
 		finishPick(null);
-		// List windows before the overlays cover them.
-		pickableWindows = Promise.resolve(await listCapturePickerWindows());
+		areaOnly = areaDisplayId !== undefined;
+		// List windows before the overlays cover them. Drawing an area needs none.
+		pickableWindows = Promise.resolve(areaOnly ? [] : await listCapturePickerWindows());
 		if (isCursorCaptureActive) return { success: false, canceled: true };
 		const pick = await new Promise<CapturePick | null>((resolve) => {
 			resolvePendingPick = resolve;
 			// Closing an overlay without confirming cancels the pick.
-			createCapturePickerWindows(() => finishPick(null));
+			createCapturePickerWindows(() => finishPick(null), areaDisplayId);
 		});
 		closeCapturePickerWindows();
 		if (!pick || isCursorCaptureActive) {
@@ -128,7 +142,7 @@ export function registerCapturePickerHandlers({
 		stopWindowBoundsCapture();
 		return { success: true, source };
 	};
-	ipcMain.handle("pick-capture-target", () => {
+	const pickCaptureTarget = async () => {
 		if (isCursorCaptureActive) return { success: false, canceled: true };
 		if (!activePick) {
 			activePick = pickTarget()
@@ -148,7 +162,8 @@ export function registerCapturePickerHandlers({
 				});
 		}
 		return activePick;
-	});
+	};
+	ipcMain.handle("pick-capture-target", pickCaptureTarget);
 
 	ipcMain.handle("resize-capture-window", async (event, input: unknown) => {
 		if (
@@ -259,9 +274,11 @@ export function registerCapturePickerHandlers({
 		return {
 			displayBounds: display.bounds,
 			allowArea: supportsAreaCapture(),
+			areaOnly,
 			lastArea: null,
 			windows,
 			cursor: getScreen().getCursorScreenPoint(),
 		};
 	});
+	return { pickCaptureTarget };
 }
