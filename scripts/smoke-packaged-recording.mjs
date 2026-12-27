@@ -78,7 +78,7 @@ async function run(command, args, options = {}) {
 }
 
 const session = await launch();
-let recording;
+let project;
 let typedAtMs = 0;
 let killTimer;
 try {
@@ -121,7 +121,6 @@ try {
 	const files = await readdir(folder);
 	const sidecar = files.find((file) => file.endsWith(".cursor.json"));
 	expect(sidecar, files.join(", ")).toBeTruthy();
-	recording = path.join(folder, sidecar.replace(/\.cursor\.json$/, ""));
 	const { samples } = JSON.parse(await readFile(path.join(folder, sidecar), "utf8"));
 	const typing = samples.filter(({ interactionType }) => interactionType === "typing");
 	step(`${typing.length} typing positions, first ${JSON.stringify(typing[0])}`);
@@ -134,6 +133,23 @@ try {
 		expect(cy).toBeLessThanOrEqual(typedIn.bottom + 0.01);
 	}
 	expect(samples.some(({ interactionType }) => interactionType === "click")).toBe(false);
+	// The app saves new recordings as a project by itself, zooms included.
+	let zoomRegions = [];
+	await expect
+		.poll(
+			async () => {
+				const saved = await readdir(profile, { recursive: true });
+				project = saved.find((file) => file.endsWith(".recordly"));
+				if (!project) return 0;
+				project = path.join(profile, project);
+				const contents = await readFile(project, "utf8");
+				zoomRegions = JSON.parse(contents).editor?.zoomRegions ?? [];
+				return zoomRegions.length;
+			},
+			{ timeout: 30_000 },
+		)
+		.toBeGreaterThan(0);
+	step(`Saved project has ${JSON.stringify(zoomRegions)}`);
 	// Positions only. What was typed must not be written down anywhere.
 	expect(Object.keys(typing[0]).sort()).toEqual(["cx", "cy", "interactionType", "timeMs"]);
 } finally {
@@ -148,14 +164,14 @@ try {
 	await session.browser.close().catch(() => undefined);
 }
 
-// Export the same recording through the app's own exporter.
+// Export that project through the app's own exporter.
 const exported = path.join(outputFolder, "3-exported.mp4");
 step("Exporting");
 const exporter = spawn(executable, [`--user-data-dir=${profile}`, "--lang=en"], {
 	env: {
 		...env,
 		RECORDLY_SMOKE_EXPORT: "1",
-		RECORDLY_SMOKE_EXPORT_INPUT: recording,
+		RECORDLY_SMOKE_EXPORT_PROJECT: project,
 		RECORDLY_SMOKE_EXPORT_OUTPUT: exported,
 		RECORDLY_SMOKE_EXPORT_QUALITY: "medium",
 	},
