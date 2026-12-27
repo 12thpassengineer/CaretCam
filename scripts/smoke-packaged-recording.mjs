@@ -79,6 +79,7 @@ async function run(command, args, options = {}) {
 
 const session = await launch();
 let recording;
+let typedAtMs = 0;
 let killTimer;
 try {
 	// A new user lands on the recording bar, not on a sign-in page.
@@ -125,6 +126,7 @@ try {
 	const typing = samples.filter(({ interactionType }) => interactionType === "typing");
 	step(`${typing.length} typing positions, first ${JSON.stringify(typing[0])}`);
 	expect(typing.length).toBeGreaterThan(5);
+	typedAtMs = typing[Math.floor(typing.length / 2)].timeMs;
 	for (const { cx, cy } of typing) {
 		expect(cx).toBeGreaterThanOrEqual(typedIn.left - 0.01);
 		expect(cx).toBeLessThanOrEqual(typedIn.right + 0.01);
@@ -166,5 +168,18 @@ const report = JSON.parse(await readFile(`${exported}.report.json`, "utf8").catc
 step(`Export ended with ${code}: ${JSON.stringify({ ...report, progressSamples: undefined })}`);
 expect(report.success).toBe(true);
 expect((await stat(exported)).size).toBeGreaterThan(20_000);
+// Pictures of the finished video: before typing, and in the middle of it.
+const ffmpeg = path.join(
+	path.dirname(executable),
+	"resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg.exe",
+);
+for (const [name, seconds] of [
+	["4-video-before-typing", 1],
+	["5-video-while-typing", typedAtMs / 1000],
+])
+	await run(ffmpeg, [
+		...["-y", "-loglevel", "error", "-ss", String(seconds), "-i", exported],
+		...["-frames:v", "1", path.join(outputFolder, `${name}.png`)],
+	]);
 step("Everything passed");
 process.exit(0);

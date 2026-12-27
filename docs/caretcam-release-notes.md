@@ -4,7 +4,7 @@ The first version of CaretCam, an independent fork of [Recordly](https://github.
 
 - **Zoom while typing.** The video zooms in on the text you type, without a mouse click. It works for the Run box (Windows key + R), browsers and most Windows apps.
 - **Dedicated graphics card.** On computers with two graphics chips, previews and exports run on the dedicated one. You can turn this off under Settings → General.
-- **No account.** Sign-in, sharing links and paid plans belong to Recordly's own service and are removed.
+- **No account.** All features that run on your computer are included. Sign-in, paid plans, sharing links, the online wallpaper search and error reporting run on Recordly's own servers and are left out.
 
 **Which file do I need?**
 

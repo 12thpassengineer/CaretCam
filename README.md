@@ -15,7 +15,7 @@ CaretCam is an independent fork of [Recordly](https://github.com/webadderallorg/
 
 **Exports on your dedicated graphics card.** Laptops with two graphics chips usually run apps on the slower built-in one. CaretCam asks Windows for the dedicated card, for both the preview and the export. You can turn this off under Settings → General to save battery.
 
-**No account.** Sign-in, sharing links, paid plans and error reporting belong to Recordly's own service, so they are removed from this app.
+**No account.** Everything that runs on your computer is here, including recording, editing, captions, webcam, cursor effects and exports. Four things run on Recordly's own servers and are left out: sign-in with paid plans, sharing links, the online wallpaper search, and error reporting. The built-in wallpapers and your own pictures work as usual.
 
 ## Good to know
 
